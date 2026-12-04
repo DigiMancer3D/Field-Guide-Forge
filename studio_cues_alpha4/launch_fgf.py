@@ -17,47 +17,56 @@ import webbrowser
 HERE = Path(__file__).resolve().parent
 EDITOR = HERE.parent / 'index.html'
 DEFAULT_STORES = Path.home() / 'SBC_Streamer_Apps' / 'user_data' / 'buttstores'
-MAX_BYTES = 2 * 1024 * 1024
+# FGF alpha.48.2 catalog: file-size guard, not a card limit
+MAX_BYTES = 128 * 1024 * 1024
 
 
 def catalog(store_dir=None):
     store_dir = Path(store_dir) if store_dir is not None else DEFAULT_STORES
     stores = []
+    skipped = []
     try:
         files = sorted(store_dir.iterdir(), key=lambda x: x.name.casefold()) if store_dir.is_dir() else []
     except OSError:
         files = []
     for path in files:
-        if len(stores) >= 24:
-            break
         try:
-            if path.is_symlink() or not path.is_file() or path.suffix.lower() != '.buttstore' or path.stat().st_size > MAX_BYTES:
+            if path.is_symlink() or not path.is_file() or path.suffix.lower() != '.buttstore':
                 continue
-            raw = json.loads(path.read_text(encoding='utf-8'))
+            if path.stat().st_size > MAX_BYTES:
+                skipped.append({'file': path.name, 'reason': 'over 128 MiB; use direct import'})
+                continue
+            raw = json.loads(path.read_text(encoding='utf-8-sig'))
             if raw.get('buttstore_format') != '3DCP-BUTTSTORE' or not isinstance(raw.get('body'), dict):
                 continue
             cards = raw['body'].get('cards', [])
             if not isinstance(cards, list):
                 continue
             safe_cards = []
-            for item in cards[:250]:
-                if not isinstance(item, dict) or not item.get('id'):
+            seen = set()
+            for item in cards:
+                if not isinstance(item, dict) or item.get('id') is None or str(item['id']) == '':
                     continue
-                ident = str(item['id'])[:120]
+                ident = str(item['id'])
+                if ident in seen:
+                    continue
+                seen.add(ident)
                 label = str(item.get('label') or ident)[:120]
                 # Publish only a recognized non-sensitive classification, never raw card fields.
                 tags = {'sponsor':'sponsor','partner':'partner','deets':'normal','fan':'fan','special':'special','uni':'uni','obs':'obs',
                         'title':'title','opener':'opener','curtain cue':'curtain cue','ending sponsor':'ending sponsor',
                         'ending talk':'ending talk','after talk':'after talk','thank you':'thank you','last card':'last card',
                         'go away segment':'go away segment','credits':'credits','chat thank you':'chat thank you'}
-                types=[str(item.get(k,'')).strip().lower() for k in ('group','section','category','segment','border_type','border_tag','border')]
+                types=[str(item.get(k,'')).strip().lower() for k in ('group','section','category','segment','deck_border_type','border_type','border_tag','border')]
                 group=next((tags[x] for x in types if x in tags),'')
                 safe_cards.append({'id': ident, 'label': label, 'group': group})
             if safe_cards:
                 stores.append({'file': path.name[:180], 'cards': safe_cards})
         except (OSError, ValueError, TypeError, UnicodeError, AttributeError):
+            if path.suffix.lower() == '.buttstore':
+                skipped.append({'file': path.name, 'reason': 'unreadable JSON'})
             continue
-    return {'schema': 'FGF/local-buttstore-catalog/1', 'stores': stores}
+    return {'schema': 'FGF/local-buttstore-catalog/1', 'stores': stores, 'skipped': skipped}
 
 
 class AppHandler(BaseHTTPRequestHandler):
