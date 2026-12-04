@@ -71,18 +71,20 @@ def qt_test():
 
 
 def run_relay(script, html):
-    python = SYSTEM_PYTHON
-    if qt_test().returncode:
-        runtime = xdg_path("XDG_DATA_HOME", ".local/share") / "fgf-companions/relay-qt"
-        python = str(runtime / "bin/python")
-        probe = [python, "-I", "-c", "from PyQt6.QtWebEngineWidgets import QWebEngineView"]
-        if not Path(python).is_file() or quiet_run(probe).returncode:
-            print("Installing Qt for Relay Desk in your user account. This may take a few minutes.", flush=True)
-            subprocess.run([SYSTEM_PYTHON, "-m", "venv", str(runtime)], check=True)
-            subprocess.run([python, "-m", "pip", "--isolated", "install", "--only-binary=:all:",
-                            "--timeout", "20", "--retries", "1", "PyQt6-WebEngine"], check=True)
-        subprocess.run(probe, check=True)
-    subprocess.run([python, "-I", str(script.with_name("relay_desk.py")),
+    proof = qt_test()
+    if proof.returncode:
+        pacman = shutil.which("pacman")
+        recorded = pacman and not quiet_run([pacman, "-Q", QT_PACKAGE]).returncode
+        if not recorded:
+            pacman_install(QT_PACKAGE)
+            proof = qt_test()
+        if proof.returncode:
+            if proof.stderr:
+                print(proof.stderr.strip(), file=sys.stderr, flush=True)
+            raise RuntimeError("The system Python could not load Qt WebEngine. Keep this output for troubleshooting.")
+
+    print("Relay Desk will open FGF in your browser and pair automatically.", flush=True)
+    subprocess.run([SYSTEM_PYTHON, "-I", str(script.with_name("relay_desk.py")),
                     "--open-browser", str(html)], check=True)
 
 
@@ -99,7 +101,7 @@ def native_grayjay():
     if preference.is_file():
         value = Path(preference.read_text(encoding="utf-8").strip()).expanduser()
         if not value.is_absolute() or not executable(value):
-            raise RuntimeError("The selected Grayjay executable is unavailable. Choose Grayjay folder again in setup.")
+            raise RuntimeError("The selected Grayjay executable is unavailable. Choose Grayjay executable again in setup.")
         return value
     for name in ("grayjay", "Grayjay", "Grayjay.Desktop"):
         value = shutil.which(name)
@@ -135,7 +137,7 @@ def run_grayjay():
 def open_terminal(script, job, html):
     command = [SYSTEM_PYTHON, str(script), "--job", job, str(html)]
     terminal_args = (
-        ("konsole", "--separate", "-e"),
+        ("konsole", "--separate", "--hold", "-e"),
         ("x-terminal-emulator", "-e"),
         ("xterm", "-hold", "-e"),
     )
@@ -197,22 +199,14 @@ def gui(script, html):
     ttk.Button(relay, text="Choose Show / Broadcast HTML…", command=choose_document).grid(row=1, column=1, sticky="e", pady=(8, 0))
 
     def choose_grayjay():
-        path = filedialog.askdirectory(parent=root, title="Choose the extracted Grayjay folder", initialdir=Path.home())
+        path = filedialog.askopenfilename(parent=root, title="Choose the Grayjay executable", initialdir=Path.home())
         if not path:
             return
         try:
-            folder = Path(path).resolve()
-            candidates = {
-                item.resolve()
-                for pattern in ("*", "*/*", "*/*/*")
-                for item in folder.glob(pattern)
-                if item.name in ("Grayjay", "Grayjay.Desktop", "grayjay")
-                and executable(item) and item.resolve().is_relative_to(folder)
-            }
-            if len(candidates) != 1:
-                status.set("Choose the extracted Grayjay folder containing one runnable Grayjay installation.")
+            candidate = Path(path).resolve()
+            if not executable(candidate):
+                status.set("Select the executable file inside your extracted Grayjay folder.")
                 return
-            candidate = candidates.pop()
             write_file(grayjay_preference(), str(candidate) + "\n")
         except OSError as error:
             status.set(str(error))
@@ -233,7 +227,7 @@ def gui(script, html):
     grayjay = ttk.LabelFrame(panel, text="Grayjay Desktop", padding=12)
     grayjay.grid(sticky="ew", pady=(0, 10))
     ttk.Button(grayjay, text="Set up & open Grayjay", command=lambda: start("grayjay")).grid(row=0, column=0, padx=(0, 6))
-    ttk.Button(grayjay, text="Choose Grayjay folder…", command=choose_grayjay).grid(row=0, column=1, padx=(0, 6))
+    ttk.Button(grayjay, text="Choose Grayjay executable…", command=choose_grayjay).grid(row=0, column=1, padx=(0, 6))
     ttk.Button(grayjay, text="FUTO download", command=open_download).grid(row=0, column=2)
     ttk.Label(panel, textvariable=status, wraplength=520, justify="left").grid(sticky="ew")
     root.mainloop()
@@ -269,11 +263,6 @@ def main():
         return 130
     except (OSError, RuntimeError, subprocess.CalledProcessError, ImportError, ValueError) as error:
         print(f"FGF Companion Setup stopped. {error}", file=sys.stderr, flush=True)
-        if options.job and sys.stdin.isatty():
-            try:
-                input("Press Enter to close this setup window.")
-            except (EOFError, KeyboardInterrupt):
-                pass
         return 1
     return 0
 
