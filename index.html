@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FGF · alpha.48.1 · Text Sizing Fix · Field Guide Forge</title><meta name="description" content="Local-first SWAR Field Guide Forge. Editable public proof display.">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FGF · alpha.49.5 · Companion Launchers · Field Guide Forge</title><meta name="description" content="Local-first SWAR Field Guide Forge. Editable public proof display.">
 <style id="common-style">
 /* SWAR document viewport shared by the editor and exported players. */
 .fgf36-swar-reader{font-size:clamp(12px,1.24cqw,22px);line-height:1.52;min-width:0;overflow-wrap:anywhere;color:var(--fgf-canvas-text,#e7f6ed)}
@@ -1498,7 +1498,7 @@ body.presentation .fgf-fab{display:none}
    <div class="rowbuttons sidebar-footer-actions" aria-label="Page actions"><button id="approvePageBtn" title="Approve selected page for public export">✓ Approve Page</button><button id="auditFromSide">Audit Export</button><button id="insertCredits">+ Credits Page</button><button id="insertBreak">+ Break Page</button><button id="insertSeparatorPage">+ Section Break</button></div>
   </aside>
  </main>
- <footer class="status"><span id="statusText">Local-first · no services connected · starter guide loaded</span><span>FGF 0.1.0-alpha.48.1 (Text Sizing Fix) + Studio Cues alpha.6 · SWAR · <b>PRIVATE SOURCE ≠ PUBLIC EXPORT</b></span></footer>
+ <footer class="status"><span id="statusText">Local-first · no services connected · starter guide loaded</span><span>FGF 0.1.0-alpha.49.5 (Companion Launchers) + Studio Cues alpha.7.4 · SWAR · <b>PRIVATE SOURCE ≠ PUBLIC EXPORT</b></span></footer>
 </div>
 <div id="fabWrap" class="fgf-fab inward-left inward-up" aria-label="Floating Forge actions" style="right:22px;bottom:66px">
  <div id="fabActions" class="fab-actions" aria-label="Quick editing actions" hidden>
@@ -1678,8 +1678,9 @@ body.presentation .fgf-fab{display:none}
  const verifyState=v=>verificationStates.has(v)?v:'unreviewed';
  const sourceItems=p=>{
   const primary={title:plain(p.proofTitle||'Original source'),sourceType:p.sourceType||'link',sourceDisplay:p.sourceDisplay||'preview',webMode:['auto','snapshot','external','grayjay','reader','relay'].includes(p.webMode)?p.webMode:'auto',webReaderText:plain(p.webReaderText||'').slice(0,8000),webSnapshotData:imageUrl(p.webSnapshotData),webSnapshotExcluded:!!p.webSnapshotExcluded,localData:localAsset(p.sourceLocalData),localText:swarRaw(p.sourceLocalText),publicReader:p.publicReader===true,localExcluded:p.sourceLocalExcluded===true,url:url(p.url),note:plain(p.sourceNote||''),role:plain(p.sourceRole||'Reference'),claim:plain(p.sourceClaim||''),limits:plain(p.sourceLimits||''),verification:verifyState(p.sourceVerification),viewer:p.viewer||'auto',cue:mediaCue(p.sourceCue)};
-  const other=(Array.isArray(p.sources)?p.sources:[]).slice(0,16).map(s=>({title:plain(s.title||'Additional source'),sourceType:s.sourceType||'link',sourceDisplay:s.sourceDisplay||'preview',webMode:['auto','snapshot','external','grayjay','reader','relay'].includes(s.webMode)?s.webMode:'auto',webReaderText:plain(s.webReaderText||'').slice(0,8000),webSnapshotData:imageUrl(s.webSnapshotData),webSnapshotExcluded:!!s.webSnapshotExcluded,localData:localAsset(s.localData),localText:swarRaw(s.localText),publicReader:s.publicReader===true,localExcluded:s.localExcluded===true,url:url(s.url),note:plain(s.note||''),role:plain(s.role||'Reference'),claim:plain(s.claim||''),limits:plain(s.limits||''),verification:verifyState(s.verification),viewer:s.viewer||'auto',cue:mediaCue(s.cue)}));
-  return [primary,...other].filter((s,i)=>p.template==='document'||i===0||s.url||s.localData||s.localText||s.localExcluded);
+  const other=(Array.isArray(p.sources)?p.sources:[]).map(s=>({title:plain(s.title||'Additional source'),sourceType:s.sourceType||'link',sourceDisplay:s.sourceDisplay||'preview',webMode:['auto','snapshot','external','grayjay','reader','relay'].includes(s.webMode)?s.webMode:'auto',webReaderText:plain(s.webReaderText||'').slice(0,8000),webSnapshotData:imageUrl(s.webSnapshotData),webSnapshotExcluded:!!s.webSnapshotExcluded,localData:localAsset(s.localData),localText:swarRaw(s.localText),publicReader:s.publicReader===true,localExcluded:s.localExcluded===true,url:url(s.url),note:plain(s.note||''),role:plain(s.role||'Reference'),claim:plain(s.claim||''),limits:plain(s.limits||''),verification:verifyState(s.verification),viewer:s.viewer||'auto',cue:mediaCue(s.cue)}));
+  // Preserve source slot indices across empty drafts, redaction, cues and exports.
+  return [primary,...other];
  };
  const imageUrl=v=>/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(String(v||''))?String(v):'';
  const localAsset=v=>/^data:(?:image\/(?:png|jpeg|webp|gif)|video\/(?:mp4|webm|ogg)|application\/pdf);base64,[A-Za-z0-9+/=]+$/.test(String(v||''))?String(v):'';
@@ -1940,7 +1941,7 @@ body.presentation .fgf-fab{display:none}
     const items=String(b.text||'').split(/\r?\n/).filter(Boolean).slice(0,12);
     content=`<strong>${title||'Image / GIF gallery'}</strong><div class="block-media-grid">${items.map(l=>{const [raw,caption,link]=l.split('|');const src=url((raw||'').trim());if(!src||!/\.(png|jpe?g|gif|webp)(?:[?#]|$)/i.test(src))return '';const dest=url((link||'').trim());const figure=`<figure><img loading="lazy" src="${E(src)}" alt="${safe((caption||'Illustration').trim(),100)}"><figcaption>${safe((caption||'').trim(),140)}</figcaption></figure>`;return dest?`<a href="${E(dest)}" target="_blank" rel="noopener noreferrer">${figure}</a>`:figure;}).join('')}</div>`;
    }else if(type==='sourceindex'){
-    content=`<strong>${title||'Original sources'}</strong>${txt?`<p>${txt}</p>`:''}<ol class="block-source-index">${sources.filter(s=>s.url).slice(0,16).map((s,j)=>`<li><span>${j+1}. ${safe(s.role||'Reference',50)} · ${safe(s.title,100)}</span><a href="${E(s.url)}" target="_blank" rel="noopener noreferrer">Open original ↗</a></li>`).join('')}</ol>`;
+    content=`<strong>${title||'Original sources'}</strong>${txt?`<p>${txt}</p>`:''}<ol class="block-source-index">${sources.filter(s=>s.url).map((s,j)=>`<li><span>${j+1}. ${safe(s.role||'Reference',50)} · ${safe(s.title,100)}</span><a href="${E(s.url)}" target="_blank" rel="noopener noreferrer">Open original ↗</a></li>`).join('')}</ol>`;
    }else if(type==='citation'){
     const n=Number(b.sourceIndex),source=Number.isInteger(n)&&n>=0&&n<sources.length?sources[n]:null;
     let href=source?.url||'';const pg=Math.trunc(Number(b.page)||0);if(href&&pg>0&&pg<=9999&&/\.pdf(?:$|[?#])/i.test(href)){href=href.split('#')[0]+'#page='+pg;}
@@ -2454,6 +2455,25 @@ body.presentation .fgf-fab{display:none}
   primary:null,cue:null,shown:null,stream:null,track:null,picking:false,opening:false,
   moving:false,revision:0,connection:null,connecting:false,message:''};
 
+ let fgf495NativeState;
+ function fgf495NativeAllowed(){
+  if(fgf495NativeState!==undefined)return fgf495NativeState;
+  if(!fgf474Local)return fgf495NativeState=false;
+  const packet=document.getElementById('fgf-public-data');
+  if(!packet)return fgf495NativeState=true;
+  try{const data=JSON.parse(packet.textContent);return fgf495NativeState=data.mode==='broadcast'&&!!data.project?.studioCues;}catch{return fgf495NativeState=false;}
+ }
+ function fgf495LaunchDesk(){
+  if(!fgf495NativeAllowed())return;
+  fgf474.message='Approve the local Relay Desk launch, copy its private link, then paste it here and Connect. Your current FGF tab stays open.';
+  fgf474Paint();
+  const link=document.createElement('a');link.href='fgf-relay://open';link.rel='noreferrer';document.body.append(link);link.click();link.remove();
+ }
+ async function fgf495PasteDesk(){
+  if(!fgf495NativeAllowed())return;
+  try{const text=await navigator.clipboard.readText();await fgf476Connect(text.trim());}
+  catch{fgf474.message='Paste the copied connection link into the Relay Desk link box, then click Connect.';fgf474Paint();}
+ }
  function fgf474Target(raw,title){
   const href=url(raw);
   return href?{url:href,title:plain(title||'Source').slice(0,120)}:null;
@@ -2519,6 +2539,7 @@ body.presentation .fgf-fab{display:none}
    Object.assign(state,{connection,connected:true,hasWindow:reply.hasWindow===true});
    state.controls.querySelector('[data-relay-link]').value='';
    state.message=state.hasWindow?'Connected to Relay Desk. Choose Go to selected source or Share source window.':'Connected to Relay Desk.';
+   if(state.hasWindow&&state.cue&&state.follow)fgf474Choose(state.cue,{force:true});
   }else state.message=reply.error;
   fgf474Paint();
  }
@@ -2580,6 +2601,8 @@ body.presentation .fgf-fab{display:none}
   button('preview').textContent=state.visible?'Hide preview':'Show preview';
   button('return').disabled=!state.cue||state.opening;
   button('disconnect').hidden=!state.connected;
+  button('launch-desk').hidden=!fgf495NativeAllowed()||state.connected;
+  button('paste-desk').hidden=!fgf495NativeAllowed()||state.connected;
   controls.querySelector('[data-relay-connect]').hidden=state.connected;
   controls.querySelector('[data-relay-connect] button').disabled=state.connecting;
   controls.querySelector('[data-relay-window]').hidden=!state.hasWindow;
@@ -2587,7 +2610,7 @@ body.presentation .fgf-fab{display:none}
   follow.checked=state.follow;
   follow.disabled=!state.hasWindow;
   const status=state.message||(!state.connected?
-   (state.connecting?'Connecting to Relay Desk…':'Open FGF Companion Setup from the KDE app menu, then choose Set up & open Relay Desk. FGF will open already connected.'):
+   (state.connecting?'Connecting to Relay Desk…':fgf495NativeAllowed()?'Launch / reuse Relay Desk, copy the connection link and connect this tab. Use Companion Setup only if Qt needs installing.':'Connect a local Relay Desk using its private connection link.'):
    state.opening?'Opening source window…':
    state.moving?'Opening the requested source…':
    state.picking?'Select the dedicated source window in the browser share picker.':
@@ -2600,7 +2623,7 @@ body.presentation .fgf-fab{display:none}
   const state=fgf474;
   state.cue=target;
   state.message='';
-  if(!state.hasWindow||(!force&&(!state.track||!state.follow))){
+  if(!state.hasWindow||(!force&&!state.follow)){
    fgf474Paint();
    return;
   }
@@ -2668,6 +2691,8 @@ body.presentation .fgf-fab{display:none}
  async function fgf474Action(action){
   const state=fgf474;
   state.message='';
+  if(action==='launch-desk'){fgf495LaunchDesk();return;}
+  if(action==='paste-desk'){void fgf495PasteDesk();return;}
   if(action==='share'){void fgf474Share();return;}
   if(action==='preview'){state.visible=!state.visible;fgf474Paint();return;}
   if(action==='return'){fgf474Choose(state.cue,{force:true});return;}
@@ -2697,6 +2722,7 @@ body.presentation .fgf-fab{display:none}
   controls.className='fgf474-controls';
   controls.innerHTML=`<summary>Relay Controller</summary><div class="fgf474-menu">
    <p role="status"></p>
+   <div class="fgf474-buttons"><button type="button" data-relay-action="launch-desk" hidden>Launch / reuse Relay Desk</button><button type="button" data-relay-action="paste-desk" hidden>Connect copied link</button></div>
    <form class="fgf474-connect fgf474-buttons" data-relay-connect>
     <input type="password" data-relay-link aria-label="Relay Desk connection link" placeholder="Relay Desk link" autocomplete="off" spellcheck="false" maxlength="120" required>
     <button type="submit">Connect</button>
@@ -2774,7 +2800,10 @@ body.presentation .fgf-fab{display:none}
   fgf474Paint();
   if(!state.checkedDeskLink){
    state.checkedDeskLink=true;
-   const link=fgf476Link(location.href);
+   let link=fgf476Link(location.href);
+   if(!link&&fgf495NativeAllowed()&&location.hash.startsWith('#fgf-relay=')){
+    try{link=fgf476Link(decodeURIComponent(location.hash.slice(11)));if(link)history.replaceState(null,'',location.href.split('#')[0]);}catch{}
+   }
    if(link)void fgf476Connect(link);
   }
  }
@@ -2847,7 +2876,7 @@ body.presentation .fgf-fab{display:none}
     const content=kind==='document'||kind==='source'||kind==='media'?`<div class="fgf36-embed">${sourceHtml}</div>`:kind==='code'?`<pre class="fgf-code">${E(plain(tab.text||''))}</pre>`:fgf36Text(tab.text);
     const controls=opt?.editable?`<div class="fgf37-tab-actions"><button type="button" data-fgf37-edit-tab="${E(tab.id)}">Edit this tab</button><button type="button" data-fgf37-add-block="${E(tab.id)}">+ Block in tab</button></div>`:'';
     const children=composerMarkup(p,sources,opt,'tab:'+tab.id);
-    return `<section class="fgf36-perspective-panel${tab.id===visibleTab?' fgf36-active':''}" role="tabpanel" data-fgf36-panel="${E(tab.id)}"><div class="fgf36-tab-type">${E(kind)}</div><h2>${E(plain(tab.title||'Perspective'))}</h2>${controls}<div class="fgf36-tab-note">${content}${tab.detail?fgf36Text(tab.detail,1200):''}</div>${children?`<div class="fgf36-tab-blocks">${children}</div>`:''}</section>`;
+    return `<section class="fgf36-perspective-panel${tab.id===visibleTab?' fgf36-active':''}" role="tabpanel" data-fgf36-panel="${E(tab.id)}"${(kind==='source'||data!==tab)?` data-fgf-cue-source="${Math.max(0,Math.min(sources.length-1,Number(tab.sourceIndex)||0))}"`: ''}><div class="fgf36-tab-type">${E(kind)}</div><h2>${E(plain(tab.title||'Perspective'))}</h2>${controls}<div class="fgf36-tab-note">${content}${tab.detail?fgf36Text(tab.detail,1200):''}</div>${children?`<div class="fgf36-tab-blocks">${children}</div>`:''}</section>`;
    }).join('');
    body=`${head}<nav class="fgf36-tabs" aria-label="Perspective tabs"><button type="button" data-fgf36-tab-scroll="-1" title="Scroll tabs left">‹</button><div class="fgf36-tab-strip" role="tablist">${labels}</div><button type="button" data-fgf36-tab-scroll="1" title="Scroll tabs right">›</button>${opt?.editable?'<button type="button" data-fgf36-add-tab>+ Tab</button>':''}</nav>${tabs.length?panels:'<section class="fgf36-media-message">No tabs yet. Open Visual Composer → Multi-Perspective controls and choose + Tab.</section>'}`;
   }else if(t==='document'){
@@ -2870,7 +2899,7 @@ ${E(src.localText)}</textarea>`:'';
    const toolbar=canEdit?`<div class="fgf36-document-toolbar" aria-label="Document controls">${modes}<button type="button" data-fgf-swar-upload>${src.localData||src.localText?'Replace document':'Attach document'}</button>${publish}</div>`:'';
    const selectors=sources.length>1?`<nav class="fgf36-document-sources" aria-label="Document sources">${sources.map((s,i)=>`<button type="button" data-source-select="${i}" aria-pressed="${i===selectedIndex}">${E(s.title||'Source '+(i+1))}</button>`).join('')}</nav>`:'';
    const info=`${p.lede?fgf36Text(p.lede,4000):''}${p.body?fgf36Text(p.body,5000):''}${p.sourceNote?fgf36Text(p.sourceNote,1200):''}${composerMarkup(p,sources,opt,'all')}`;
-   body=`${head}<div class="fgf36-document-layout">${selectors}<details class="fgf36-drawer"><summary>☷ Page information</summary>${info||'<p>Add summary or further details in Page Properties.</p>'}</details><section class="fgf36-document-sheet" aria-label="Document viewer"><h2>${E(src?.title||p.proofTitle||'Document')}</h2>${toolbar}<div class="fgf-document-viewport" aria-label="Document content">${doc}</div></section></div>`;
+   body=`${head}<div class="fgf36-document-layout">${selectors}<details class="fgf36-drawer"><summary>☷ Page information</summary>${info||'<p>Add summary or further details in Page Properties.</p>'}</details><section class="fgf36-document-sheet" data-fgf-cue-source="${selectedIndex}" aria-label="Document viewer"><h2>${E(src?.title||p.proofTitle||'Document')}</h2>${toolbar}<div class="fgf-document-viewport" aria-label="Document content">${doc}</div></section></div>`;
   }else if(t==='cards'){
    const srcLinks=sources.filter(s=>s.url).map((v,i)=>`<li><a href="${E(v.url)}" target="_blank" rel="noopener noreferrer">${E(v.title)} ↗</a></li>`).join('');
    const details=p.body?fgf36Text(p.body):'<p>Add Further Details in Page Properties.</p>';
@@ -2887,7 +2916,7 @@ ${E(src.localText)}</textarea>`:'';
     else if(['paragraph','markdown','script','textfile','quote'].includes(b.type))media=fgf36Text(b.text);
     else if(b.type==='mediagrid')media=fgf36Text(b.text);
     else media=fgf36Resource(b,opt,b.type);
-    return `<article class="fgf36-gallery-item${i===0?' fgf36-active':''}" data-fgf36-gallery-item="${i}"><h2>${mdInline(plain(b.title||'Gallery item '+(i+1)))}</h2><div class="fgf36-gallery-media fgf36-embed">${media}</div><details class="fgf36-gallery-description"><summary>Description · click to expand</summary>${fgf36Text(b.detail)}</details></article>`;
+    return `<article class="fgf36-gallery-item${i===0?' fgf36-active':''}" data-fgf36-gallery-item="${i}" data-fgf-child-id="${E(b.id||'')}"><h2>${mdInline(plain(b.title||'Gallery item '+(i+1)))}</h2><div class="fgf36-gallery-media fgf36-embed">${media}</div><details class="fgf36-gallery-description"><summary>Description · click to expand</summary>${fgf36Text(b.detail)}</details></article>`;
    }).join('');
    body=`${head}${grid?`<div class="fgf36-gallery-grid" style="--fgf36-gallery-cols:${[2,3,4].includes(Number(p.galleryColumns))?p.galleryColumns:2}">${markup}</div>`:`<div class="fgf36-gallery-carousel"><button type="button" data-fgf36-gallery-shift="-1" aria-label="Previous gallery item">‹</button><div class="fgf36-gallery-track">${markup||'<div class="fgf36-media-message">Add gallery media or text blocks in Visual Composer.</div>'}</div><button type="button" data-fgf36-gallery-shift="1" aria-label="Next gallery item">›</button></div><div class="fgf36-gallery-counter" data-fgf36-gallery-counter> ${items.length?'1 / '+items.length:'0 / 0'} </div>`}`;
   }
@@ -2923,7 +2952,7 @@ ${E(src.localText)}</textarea>`:'';
   if(t==='chapters'){
    const blocks=compositionBlocks(p),chapters=blocks.map((b,i)=>({b,i}));
    const nav=chapters.map(({b,i})=>`<li><button type="button" data-fgf37-facet="${i}" aria-pressed="${i===0}" class="${i===0?'fgf37-on':''}">${i+1}. ${E(plain(b.title||b.type||'Feature'))}</button></li>`).join('');
-   const refs=sources.filter(s=>url(s.url||'')).slice(0,12).map((s,i)=>`<a href="${E(url(s.url))}" target="_blank" rel="noopener noreferrer">${i+1}. ${E(s.title)} ↗</a>`).join(' · ');
+   const refs=sources.filter(s=>url(s.url||'')).map((s,i)=>`<a href="${E(url(s.url))}" target="_blank" rel="noopener noreferrer">${i+1}. ${E(s.title)} ↗</a>`).join(' · ');
    return `<main class="stage-body fgf37-stage fgf37-chapters fgf-template-chapters">${top}<div class="fgf37-chapters-grid"><section class="fgf37-chapters-prose">${p.body?fgf36Text(p.body,5000):''}<div class="fgf37-chapters-blocks">${composerMarkup(p,sources,opt,'all')}${pageExtraRegionMarkup(p,sources,opt)}</div></section><aside class="fgf37-chapters-side"><h2>CHAPTERS / FEATURES</h2><ol>${nav||'<li>Add a block to begin the chapters.</li>'}</ol></aside><footer class="fgf37-chapters-sources"><h2>SOURCE INDEX</h2>${refs||'Add a source in Evidence Bundle.'}</footer></div></main>`;
   }
   if(t==='focus'){
@@ -2932,22 +2961,22 @@ ${E(src.localText)}</textarea>`:'';
    const windows=windowData.map((w,i)=>{
     const s=sources[Math.max(0,Math.min(sources.length-1,Number(w.sourceIndex)||0))];
     const position=['left','right','wide'].includes(w.position)?w.position:'right';
-    return `<figure class="fgf37-proof-window fgf37-float-${position}"><figcaption>${E(plain(s?.title||'Source '+(i+1)))}</figcaption><div class="fgf37-proof-window-media fgf36-embed">${fgf37Evidence(s,opt)}</div></figure>`;
+    return `<figure class="fgf37-proof-window fgf37-float-${position}" data-fgf-cue-source="${Math.max(0,Math.min(sources.length-1,Number(w.sourceIndex)||0))}"><figcaption>${E(plain(s?.title||'Source '+(i+1)))}</figcaption><div class="fgf37-proof-window-media fgf36-embed">${fgf37Evidence(s,opt)}</div></figure>`;
    }).join('');
    return `<main class="stage-body fgf37-stage fgf37-focus fgf-template-focus">${top}<article class="fgf37-flow-text">${windows}${p.body?fgf36Text(p.body,5000):'<p>Write the main presentation text in Further Details; the source windows flow beside it.</p>'}${composerMarkup(p,sources,opt,'all')}${pageExtraRegionMarkup(p,sources,opt)}</article></main>`;
   }
   if(t==='spotlight'){
    const ix=Math.max(0,Math.min(sources.length-1,Number(p.activeSource)||0));
    const s=sources[ix];const note=`<h2>${E(plain(p.title||'Evidence Spotlight'))}</h2>${p.lede?fgf36Text(p.lede,4000):''}${p.body?fgf36Text(p.body,5000):''}<dl><dt>Source label</dt><dd>${E(plain(p.proofTitle||s?.title||''))}</dd><dt>Primary source role</dt><dd>${E(plain(p.sourceRole||s?.role||''))}</dd><dt>Public annotation</dt><dd>${fgf36Text(p.sourceNote||s?.note||'',1000)}</dd></dl>${composerMarkup(p,sources,opt,'all')}`;
-   const tabs=sources.length>1?`<div class="fgf37-spotlight-sources">${sources.slice(0,16).map((x,i)=>`<button type="button" data-source-select="${i}" aria-pressed="${i===ix}">${E(x.title||'Source '+(i+1))}</button>`).join('')}</div>`:'';
-   return `<main class="stage-body fgf37-stage fgf37-spotlight fgf-template-spotlight"><div class="fgf37-spotlight-source fgf36-embed">${fgf37Evidence(s,opt)}</div>${tabs}<button type="button" class="fgf37-spotlight-fab" data-fgf37-info-toggle aria-expanded="false" aria-label="Open page information">☷ Page information</button><aside class="fgf37-spotlight-drawer" hidden><button type="button" class="fgf37-spotlight-close" data-fgf37-info-toggle aria-label="Close page information">×</button>${note}</aside></main>`;
+   const tabs=sources.length>1?`<div class="fgf37-spotlight-sources">${sources.map((x,i)=>`<button type="button" data-source-select="${i}" aria-pressed="${i===ix}">${E(x.title||'Source '+(i+1))}</button>`).join('')}</div>`:'';
+   return `<main class="stage-body fgf37-stage fgf37-spotlight fgf-template-spotlight"><div class="fgf37-spotlight-source fgf36-embed" data-fgf-cue-source="${ix}">${fgf37Evidence(s,opt)}</div>${tabs}<button type="button" class="fgf37-spotlight-fab" data-fgf37-info-toggle aria-expanded="false" aria-label="Open page information">☷ Page information</button><aside class="fgf37-spotlight-drawer" hidden><button type="button" class="fgf37-spotlight-close" data-fgf37-info-toggle aria-label="Close page information">×</button>${note}</aside></main>`;
   }
   return '';
  }
 
 /* alpha.38: these page layouts are shared by editor, Public HTML, and Show HTML. */
  function fgf38SourceFooter(sources,p){
-  const links=sources.filter(s=>url(s.url)).slice(0,12);
+  const links=sources.filter(s=>url(s.url));
   const citation=links.length?`<div class="fgf38-source-footer">${links.map((s,i)=>`<a href="${E(url(s.url))}" rel="noopener noreferrer" target="_blank">${E(plain(s.title||'Source '+(i+1)))} ↗</a>`).join(' · ')}</div>`:'';
   const annotation=p.sourceNote?`<div class="fgf38-annotation">${mdCommon(p.sourceNote,1000)}</div>`:'';
   return citation+annotation;
@@ -2965,7 +2994,7 @@ function fgf40ChecklistMarkup(p,sources,opt){
  const split=Math.max(20,Math.min(80,Math.round(Number(p.checklistSplit)||54)));
  const items=Array.isArray(p.checklistItems)?p.checklistItems.slice(0,24):[];
  const publicSources=sources.filter(s=>url(s.url||''));
- const refs=publicSources.slice(0,16).map((s,i)=>`<div><a href="${E(url(s.url))}" target="_blank" rel="noopener noreferrer">${i+1}. ${E(plain(s.title||'Original source'))} ↗</a></div>`).join('');
+ const refs=publicSources.map((s,i)=>`<div><a href="${E(url(s.url))}" target="_blank" rel="noopener noreferrer">${i+1}. ${E(plain(s.title||'Original source'))} ↗</a></div>`).join('');
  const list=items.map((item,i)=>{
   const done=!!item.done,origin=sources[Math.round(Number(item.sourceIndex)||0)]||null;
   const link=origin&&url(origin.url||'')?`<footer class="fgf40-citation"><a href="${E(url(origin.url))}" target="_blank" rel="noopener noreferrer">Citation · ${E(plain(origin.title||'Source'))} ↗</a></footer>`:'';
@@ -3206,8 +3235,8 @@ function fgf40Bind(root,opt){
    const kind=({longform:'blog',magazine:'mosaic',cards:'mosaic',gallery:'gallerywall',checklist:'ledger',faq:'flow',research:'technical',sourcewall:'gallerywall',chapters:'blog',interview:'triad',perspectives:'quad',timeline:'flow'})[t]||t;
    const intro=`<article class="stage-information feature-intro"><div class="stage-tag">${E(plain(p.tag||'PUBLIC FIELD GUIDE'))}</div><h1 class="stage-title">${mdInline(plain(p.title||'Untitled'))}</h1><div class="stage-separator sep-${sep}"></div><div class="stage-lede">${mdCommon(plain(p.lede||''),4000)}</div><div class="stage-body-text">${mdCommon(plain(p.body||''),5000)}</div>${composerMarkup(p,sources,opt,'information')}${kind==='blog'?'':pageExtraRegionMarkup(p,sources,opt)}</article>`;
    const facts=`<section class="feature-extra feature-findings" data-paint-slot="findings"><div class="feature-card-label">NOTES / FINDINGS</div>${selected.claim?`<p><b>Claim:</b> ${mdInline(selected.claim)}</p>`:''}${selected.limits?`<p><b>Limitations:</b> ${mdInline(selected.limits)}</p>`:''}${selected.note?`<p>${mdInline(selected.note)}</p>`:''}${composerMarkup(p,sources,opt,'wide')}${composerMarkup(p,sources,opt,'proof')}${!selected.claim&&!selected.limits&&!selected.note&&!compositionBlocks(p).length?'<p>Add research notes, blocks, source annotations or comparisons using the FAB.</p>':''}</section>`;
-   const sourceLinks=`<section class="feature-extra feature-sources" data-paint-slot="sources"><div class="feature-card-label">SOURCE INDEX / DOCUMENTATION</div>${sources.filter(x=>x.url).slice(0,12).map((x,i)=>`<div class="feature-ref"><span>${i+1} · ${E(x.role)}</span><a href="${E(x.url)}" target="_blank" rel="noopener noreferrer">${E(x.title)} ↗</a></div>`).join('')||'<p>No original source attached yet.</p>'}${composerMarkup(p,sources,opt,'summary')}</section>`;
-   const evidenceRows=sources.filter(x=>x.url).slice(0,12).map((x,i)=>`<tr><td>${i+1}</td><td>${E(x.role)}</td><td>${E(x.title)}</td><td>${E(x.claim||'Not documented')}</td><td>${E(x.limits||'Not documented')}</td><td><a href="${E(x.url)}" target="_blank" rel="noopener noreferrer">Open ↗</a></td></tr>`).join('');
+   const sourceLinks=`<section class="feature-extra feature-sources" data-paint-slot="sources"><div class="feature-card-label">SOURCE INDEX / DOCUMENTATION</div>${sources.filter(x=>x.url).map((x,i)=>`<div class="feature-ref"><span>${i+1} · ${E(x.role)}</span><a href="${E(x.url)}" target="_blank" rel="noopener noreferrer">${E(x.title)} ↗</a></div>`).join('')||'<p>No original source attached yet.</p>'}${composerMarkup(p,sources,opt,'summary')}</section>`;
+   const evidenceRows=sources.filter(x=>x.url).map((x,i)=>`<tr><td>${i+1}</td><td>${E(x.role)}</td><td>${E(x.title)}</td><td>${E(x.claim||'Not documented')}</td><td>${E(x.limits||'Not documented')}</td><td><a href="${E(x.url)}" target="_blank" rel="noopener noreferrer">Open ↗</a></td></tr>`).join('');
    const ledger=`<section class="feature-extra feature-ledger" data-paint-slot="ledger"><div class="feature-card-label">PUBLIC EVIDENCE MATRIX</div><div class="feature-ledger-scroll"><table><thead><tr><th>#</th><th>Role</th><th>Source</th><th>What it supports</th><th>Limitations</th><th>Original</th></tr></thead><tbody>${evidenceRows||'<tr><td colspan="6">Add source URLs in the Evidence Bundle editor.</td></tr>'}</tbody></table></div>${composerMarkup(p,sources,opt,'all')}</section>`;
    const galleryItems=compositionBlocks(p).filter(b=>['image','mediagrid','sticker'].includes(b.type));
    const gallery=`<section class="feature-extra feature-gallery" data-paint-slot="gallery"><div class="feature-card-label">VISUAL GALLERY / STICKERS</div>${galleryItems.length?'<div class="feature-gallery-grid">'+galleryItems.map(({id,type,title,text,url:src,imageData})=>{const imageCandidate=type==='mediagrid'?String(text||'').split(/\r?\n/)[0].split('|')[0].trim():src;const im=imageUrl(imageData)||(/\.(?:png|jpe?g|webp|gif)(?:[?#]|$)/i.test(imageCandidate||'')?url(imageCandidate):'');return `<figure>${im?`<img src="${E(im)}" alt="${E(plain(title||'Image'))}">`:`<div class="feature-emoji">${type==='sticker'?E(plain(text||'⚡').slice(0,5)):'◇'}</div>`}<figcaption>${E(plain(title||type))}</figcaption></figure>`}).join('')+'</div>':'<p>Add Image, GIF gallery, or Emoji sticker blocks to populate this visual wall.</p>'}${composerMarkup(p,sources,opt,'summary')}</section>`;
@@ -3333,6 +3362,11 @@ function fgf40Bind(root,opt){
    const value=sizingNumber(size[key],lo,hi);
    if(value)result[key]=value;
   }
+  const mediaWidth=sizingNumber(size.mediaWidth,5,100),mediaHeight=sizingNumber(size.mediaHeight,0,2400);
+  if(mediaWidth!==undefined)result.mediaWidth=mediaWidth;
+  if(mediaHeight)result.mediaHeight=mediaHeight;
+  if(['auto','fixed','fill'].includes(size.mediaMode))result.mediaMode=size.mediaMode;
+  if(['contain','cover','fill'].includes(size.mediaFit))result.mediaFit=size.mediaFit;
   if(['start','center','end'].includes(size.align))result.align=size.align;
   if(['scroll','expand'].includes(size.overflow))result.overflow=size.overflow;
   return result;
@@ -3348,7 +3382,7 @@ function fgf40Bind(root,opt){
   if(vertical!==undefined)result.vertical=vertical;
   if([2,3,4].includes(raw.slotColumns))result.slotColumns=raw.slotColumns;
   const areas={},tracks={};
-  for(const name of sizingAreasAllowed){
+  for(const name of new Set([...sizingAreasAllowed,...Object.keys(raw.areas||{}).filter(k=>/^image-\d+$/.test(k))])){
    const next=sizingAreaConfig(raw.areas?.[name]);
    if(Object.keys(next).length)areas[name]=next;
   }
@@ -3399,6 +3433,13 @@ function fgf40Bind(root,opt){
      part>=0?(node.querySelector('h3')?.textContent||label+' '+(part+1)):label;
     result.push({...own,id:own.ref+':'+area,key:area,kind:key,node,label:name,slot,setting});
    }
+  }
+  const counts=new Map();
+  for(const node of root.querySelectorAll('img:not(.proof-thumb)')){
+   const own=stageSizingOwner(node,p,blocks,node.closest('.proof-viewport')?'source':'page');
+   const index=counts.get(own.ref)||0;counts.set(own.ref,index+1);
+   const area='image-'+index;
+   result.push({...own,id:own.ref+':'+area,key:area,kind:'image',node,label:'Image '+(index+1)+(node.alt?' · '+node.alt.slice(0,75):''),slot:'',setting:''});
   }
   return result;
  }
@@ -3537,6 +3578,43 @@ function fgf40Bind(root,opt){
   }
  }
 
+ const stageImageStates=new WeakMap();
+ function applyStageImageSizing(root,p){
+  let state=stageImageStates.get(root);
+  if(!state){state={originals:new Map(),observer:null,w:0,h:0,page:p};stageImageStates.set(root,state);}
+  state.page=p;
+  for(const [img,original] of state.originals){for(const [key,value,priority] of original){if(value)img.style.setProperty(key,value,priority);else img.style.removeProperty(key);}}
+  state.originals.clear();
+  let needsResize=false;
+  for(const area of stageSizingAreas(root,p)){
+   if(area.kind!=='image')continue;
+   const img=area.node,size=sizingAreaConfig(area.owner[area.field]?.areas?.[area.key]);
+   if(!size.mediaMode&&!size.mediaWidth&&!size.mediaHeight&&!size.mediaFit)continue;
+   const mode=size.mediaMode||'auto',keys=['width','height','max-width','max-height','min-height','object-fit','flex-shrink','object-position'];
+   state.originals.set(img,keys.map(k=>[k,img.style.getPropertyValue(k),img.style.getPropertyPriority(k)]));
+   const put=(key,value)=>img.style.setProperty(key,value,'important');
+   put('width',(size.mediaWidth??100)+'%');put('max-width','100%');put('max-height','none');put('min-height','0');put('flex-shrink','0');put('object-fit',size.mediaFit||'contain');
+   if(mode==='fixed')put('height',(size.mediaHeight||300)+'px');
+   else if(mode==='fill'){
+    needsResize=true;
+    const proof=img.closest('.proof-viewport');
+    const panel=proof||img.closest('.fgf-size-height,.stage-information,.stage-proof,.fgf-feature-slot,.fgf36-grid-cell,.feature-extra,.stage-wide-region,.stage-summary-region');
+    // Use the allocated card height for bounded panels; use the stage viewport for auto-growing layouts.
+    const body=root.querySelector('.stage-body'),stageHeight=root.clientHeight||480;
+    const maxHeight=Math.max(48,Math.min(stageHeight*.835,body?.clientHeight||stageHeight*.835));
+    const box=panel?getComputedStyle(panel):null;
+    const bounded=panel&&(panel.classList.contains('fgf-size-height')||((proof||panel.matches('.stage-information,.stage-proof,.stage-wide-region,.stage-summary-region'))&&!root.querySelector('.fgf36-page,.fgf-detached-section')));
+    let h=bounded?panel.clientHeight-(parseFloat(box.paddingTop)||0)-(parseFloat(box.paddingBottom)||0):maxHeight;
+    if(proof){const wrapper=img.closest('.fgf47-source-card');if(wrapper){h-=Array.from(wrapper.children).filter(n=>n!==img).reduce((sum,n)=>sum+n.getBoundingClientRect().height,0)+24;}}
+    else {const figure=img.closest('figure');if(figure){h-=Array.from(figure.children).filter(n=>n!==img).reduce((sum,n)=>sum+n.getBoundingClientRect().height,0);}}
+    put('height',Math.max(32,Math.floor(h))+'px');
+   }else put('height','auto');
+  }
+  if(needsResize&&typeof ResizeObserver==='function'){
+   state.w=root.clientWidth;state.h=root.clientHeight;
+   if(!state.observer){state.observer=new ResizeObserver(()=>{if(!root.isConnected){state.observer.disconnect();return;}if(root.clientWidth!==state.w||root.clientHeight!==state.h)applyStageImageSizing(root,state.page);});state.observer.observe(root);}
+  }else{state.observer?.disconnect();state.observer=null;}
+ }
  function applyStageSizing(root,p,deferText=false){
   const bands=root.querySelector('.fgf-sized-bands');
   if(bands){
@@ -3582,6 +3660,7 @@ function fgf40Bind(root,opt){
    node.style.setProperty('--fgf-sizing-'+track.axis,sizingCSSWeights(stageSizingTrackValues(track)));
   }
   for(const area of stageSizingAreas(root,p)){
+   if(area.kind==='image')continue;
    const size=sizingAreaConfig(area.owner[area.field]?.areas?.[area.key]);
    const cfg=stageSizingRegion(area);
    if(cfg){
@@ -3597,11 +3676,11 @@ function fgf40Bind(root,opt){
     else node.style.removeProperty('--fgf-area-'+key);
    }
   }
-  if(!deferText)applyStageTextSizing(root);
+  if(!deferText){applyStageTextSizing(root);applyStageImageSizing(root,p);}
  }
 
  function mount(root,project,idx,opt){
-  if(!root)return;fgf39Clear(root);const previous=root.querySelector('iframe[data-proof-url]');const was=previous?.dataset.proofUrl||'';const oldMode=previous?.dataset.viewer||'';
+  if(!root)return;const mountToken=Symbol('fgf mount');root.__fgfMountToken=mountToken;fgf39Clear(root);const previous=root.querySelector('iframe[data-proof-url]');const was=previous?.dataset.proofUrl||'';const oldMode=previous?.dataset.viewer||'';
   const sizingPage=project.pages?.[idx]||{};
   const renderOpt=stageSizingUsesBandFrame(sizingPage,opt)?{...opt,separateBands:true}:opt;
   root.innerHTML=stageMarkup(project,idx,renderOpt);
@@ -3678,12 +3757,13 @@ function fgf40Bind(root,opt){
   }));
   root.querySelector('[data-fgf36-add-tab]')?.addEventListener('click',()=>root.dispatchEvent(new CustomEvent('fgf36-create-tab',{bubbles:true})));
   root.querySelectorAll('[data-fgf36-document-mode]').forEach(b=>b.addEventListener('click',()=>root.dispatchEvent(new CustomEvent('fgf36-document-mode',{bubbles:true,detail:{mode:b.dataset.fgf36DocumentMode}}))));
+  const cueEvent=(scope,ref,reason)=>root.dispatchEvent(new CustomEvent('fgf-stage-cue-focus',{bubbles:true,detail:{index:idx,scope,ref:String(ref??''),reason}}));
   const tbs=[...root.querySelectorAll('[data-fgf36-tab]')];
   const viewTab=id=>{
    tbs.forEach(b=>b.setAttribute('aria-selected',String(b.dataset.fgf36Tab===id)));
    root.querySelectorAll('[data-fgf36-panel]').forEach(p=>p.classList.toggle('fgf36-active',p.dataset.fgf36Panel===id));
   };
-  tbs.forEach(b=>b.addEventListener('click',()=>{viewTab(b.dataset.fgf36Tab);if(root.id==='stage')root.dispatchEvent(new CustomEvent('fgf-layout-mounted'));if(opt?.editable)root.dispatchEvent(new CustomEvent('fgf37-tab-selected',{bubbles:true,detail:{id:b.dataset.fgf36Tab}}));}));
+  tbs.forEach(b=>b.addEventListener('click',()=>{const changed=b.getAttribute('aria-selected')!=='true';viewTab(b.dataset.fgf36Tab);const panel=[...root.querySelectorAll('[data-fgf36-panel]')].find(n=>n.dataset.fgf36Panel===b.dataset.fgf36Tab);if(panel?.dataset.fgfCueSource!==undefined){if(changed)root.dispatchEvent(new CustomEvent('fgf-before-source-select',{bubbles:true,detail:{index:idx,sourceIndex:Number(panel.dataset.fgfCueSource)}}));cueEvent('source',panel.dataset.fgfCueSource,changed?'source tab highlighted':'perspective source tab reselected');}else cueEvent('page','','perspective tab');if(root.id==='stage')root.dispatchEvent(new CustomEvent('fgf-layout-mounted'));if(opt?.editable)root.dispatchEvent(new CustomEvent('fgf37-tab-selected',{bubbles:true,detail:{id:b.dataset.fgf36Tab}}));}));
   root.querySelectorAll('[data-fgf37-edit-tab]').forEach(b=>b.addEventListener('click',()=>root.dispatchEvent(new CustomEvent('fgf37-tab-selected',{bubbles:true,detail:{id:b.dataset.fgf37EditTab}}))));
   root.querySelectorAll('[data-fgf37-add-block]').forEach(b=>b.addEventListener('click',()=>root.dispatchEvent(new CustomEvent('fgf37-tab-add-block',{bubbles:true,detail:{id:b.dataset.fgf37AddBlock}}))));
   root.querySelectorAll('.fgf36-perspective-panel').forEach(panel=>panel.addEventListener('dblclick',event=>{if(opt?.editable&&!event.target.closest('a,input,textarea,video,button'))root.dispatchEvent(new CustomEvent('fgf37-tab-selected',{bubbles:true,detail:{id:panel.dataset.fgf36Panel}}));}));
@@ -3697,6 +3777,7 @@ function fgf40Bind(root,opt){
    activeGallery=(activeGallery+Number(b.dataset.fgf36GalleryShift)+gallerySlides.length)%gallerySlides.length;
    gallerySlides.forEach((item,i)=>{item.classList.toggle('fgf36-active',i===activeGallery);if(i!==activeGallery)item.querySelectorAll('video').forEach(v=>v.pause())});
    if(galleryCounter)galleryCounter.textContent=(activeGallery+1)+' / '+gallerySlides.length;
+   const id=gallerySlides[activeGallery]?.dataset.fgfChildId;if(id)cueEvent('block',id,'gallery slide');
   }));
 
   // Timeline steps: at most one active across the visible page. Earlier steps become crossed out.
@@ -3707,12 +3788,13 @@ function fgf40Bind(root,opt){
    const selected=button.dataset.fgf37MapSelect;
    root.querySelectorAll('[data-fgf37-map-select]').forEach(b=>{const on=b.dataset.fgf37MapSelect===selected;b.classList.toggle('fgf37-on',on);b.setAttribute('aria-pressed',String(on));});
    root.querySelectorAll('[data-fgf37-map-detail]').forEach(panel=>panel.classList.toggle('fgf37-on',panel.dataset.fgf37MapDetail===selected));
+   cueEvent('page','','journey step highlighted');
   }));
   root.querySelectorAll('[data-fgf37-facet]').forEach(button=>button.addEventListener('click',()=>{
    const i=Number(button.dataset.fgf37Facet);
    root.querySelectorAll('[data-fgf37-facet]').forEach(b=>{const on=b===button;b.classList.toggle('fgf37-on',on);b.setAttribute('aria-pressed',String(on))});
    const block=[...root.querySelectorAll('.fgf37-chapters-blocks > .fgf-block, .fgf37-chapters-blocks [data-block-index]')].find(b=>Number(b.dataset.blockIndex)===i);
-   if(block){root.querySelectorAll('.fgf37-chapter-highlight').forEach(b=>b.classList.remove('fgf37-chapter-highlight'));block.classList.add('fgf37-chapter-highlight');block.scrollIntoView({block:'nearest',behavior:'smooth'});}
+   if(block){root.querySelectorAll('.fgf37-chapter-highlight').forEach(b=>b.classList.remove('fgf37-chapter-highlight'));block.classList.add('fgf37-chapter-highlight');block.scrollIntoView({block:'nearest',behavior:'smooth'});cueEvent('block',block.dataset.fgfChildId||String(i),'chapter facet');}
   }));
   root.querySelectorAll('[data-fgf37-info-toggle]').forEach(button=>button.addEventListener('click',()=>{
    const drawer=root.querySelector('.fgf37-spotlight-drawer');if(!drawer)return;drawer.hidden=!drawer.hidden;
@@ -3727,8 +3809,9 @@ function fgf40Bind(root,opt){
   root.querySelectorAll('[data-route-restart]').forEach(button=>button.addEventListener('click',()=>root.dispatchEvent(new CustomEvent('fgf-route-restart',{bubbles:true}))));
   root.querySelectorAll('[data-source-select]').forEach(button=>button.addEventListener('click',()=>{
    const n=Number(button.dataset.sourceSelect);
-   if(!Number.isInteger(n)||n<0||n>=items.length||n===current)return;
-   const resume=()=>{page.activeSource=n;mount(root,project,idx,opt);if(fgf474Local)fgf474Choose(fgf474Target(items[n].url,items[n].title));root.dispatchEvent(new CustomEvent('fgf-source-change',{bubbles:true,detail:{index:idx,sourceIndex:n}}))};
+   if(!Number.isInteger(n)||n<0||n>=items.length)return;
+   if(n===current){cueEvent('source',n,'selected source tab highlighted');return;}
+   const resume=()=>{if(root.__fgfMountToken!==mountToken)return;page.activeSource=n;mount(root,project,idx,opt);if(fgf474Local)fgf474Choose(fgf474Target(items[n].url,items[n].title));root.dispatchEvent(new CustomEvent('fgf-source-change',{bubbles:true,detail:{index:idx,sourceIndex:n}}))};
    const before=new CustomEvent('fgf-before-source-select',{bubbles:true,cancelable:true,detail:{index:idx,sourceIndex:n,resume}});
    root.dispatchEvent(before);if(!before.defaultPrevented)resume();
   }));
@@ -3777,7 +3860,7 @@ function fgf40Bind(root,opt){
    mount(root,project,idx,opt);
    root.dispatchEvent(new CustomEvent('fgf-viewer-change',{bubbles:true,detail:{viewer:now,index:idx,sourceIndex:current}}));
   });
-  applyStageTextSizing(root);
+  applyStageTextSizing(root);applyStageImageSizing(root,page);
   if(root.id==='stage')root.dispatchEvent(new CustomEvent('fgf-layout-mounted'));
  }
  function bindNavigation(next,prev,first,last,opts){const memory={arrowKey:'',arrowTime:-1,softKey:'',softTime:-1};const limit=570;return ev=>{if(ev.repeat||ev.ctrlKey||ev.altKey||ev.metaKey)return;if(opts?.isEditing?.())return;const target=ev.target; if(target&&(/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(target.tagName)||target.isContentEditable))return;const key=ev.key;const now=performance.now();if(key==='ArrowLeft'||key==='ArrowRight'){ev.preventDefault();if(memory.arrowKey===key&&now-memory.arrowTime<=limit){key==='ArrowLeft'?first():last();memory.arrowKey='';memory.arrowTime=-1;}else{key==='ArrowLeft'?prev():next();memory.arrowKey=key;memory.arrowTime=now;}return;}if(key==='Tab'||key==='CapsLock'){ev.preventDefault();if(memory.softKey===key&&now-memory.softTime<=limit){memory.softKey='';memory.softTime=-1;return;}memory.softKey=key;memory.softTime=now;key==='Tab'?next():prev();}};}
@@ -3806,7 +3889,7 @@ function fgf40Bind(root,opt){
 function setupDmsQrBroadcaster(root,tool,show,acts,lbl){
  const endpoint='http://127.0.0.1:48373/v1';
  const cfg=root && JSON.parse(document.getElementById('fgf-public-data').textContent)?.project?.studioCues;
- const hasCues=cfg?.enabled===true&&Array.isArray(cfg.entries)&&cfg.entries.length>0;
+ const hasCues=cfg?.enabled===true&&((cfg.entries||[]).length>0||(cfg.autoPages||[]).length>0);
  const qr=document.createElement('button');qr.type='button';qr.id='fgf-qr-display';qr.textContent='QR-Data: PAIR';qr.title='Click to pair with DMS';
  qr.style.cssText='background:#173a31;color:#c6f9dc;border:1px solid #5baf89;border-radius:6px;padding:7px 10px;font-weight:700;white-space:nowrap;cursor:pointer';
  const status=document.createElement('button');status.type='button';status.id='fgf-dms-connection';status.style.cssText='background:#47311e;color:#fff0cd;border:1px solid #a57945;border-radius:6px;padding:7px 9px;font-weight:650;white-space:nowrap;cursor:pointer';
@@ -3822,7 +3905,8 @@ function setupDmsQrBroadcaster(root,tool,show,acts,lbl){
  async function request(path,mode){
   const init={method:mode?'POST':'GET',headers:{'X-DMS-Pairing':code},cache:'no-store'};
   if(mode){init.headers['Content-Type']='application/json';init.body=JSON.stringify(typeof mode==='object'?mode:{mode})}
-  let res;try{res=await fetch(endpoint+path,init)}catch{const err=new Error('Cannot reach DMS at 127.0.0.1:48373. Start DMS Live Switcher.');err.offline=true;throw err}
+  const controller=new AbortController();init.signal=controller.signal;const deadline=setTimeout(()=>controller.abort(),12000);
+  let res;try{res=await fetch(endpoint+path,init)}catch(cause){const err=new Error(cause?.name==='AbortError'?'DMS request timed out (12s); check Deck Card Widget and Cue Diagnostics.':'Cannot reach DMS at 127.0.0.1:48373. Start DMS Live Switcher.');err.offline=true;throw err}finally{clearTimeout(deadline)}
   let data;try{data=await res.json()}catch{data={}}
   if(!res.ok){const err=new Error(data.error||'DMS rejected the pairing/request ('+res.status+')');err.invalid=[401,403].includes(res.status);throw err}
   return data;
@@ -3862,7 +3946,7 @@ function setupDmsQrBroadcaster(root,tool,show,acts,lbl){
   try{const state=await request('/status');const wasPaired=paired;paired=true;label(state);announce('paired',state.connected?'FGF connected to DMS.':'FGF paired with DMS; Deck Card Widget is offline.');if(!wasPaired)window.dispatchEvent(new Event('fgf-dms-paired'))}
   catch(err){paired=false;label(null);announce(err.offline?'offline':err.invalid?'invalid':'offline',err.message);if(err.invalid){code='';try{sessionStorage.removeItem('fgf-dms-qr-token')}catch{}}}
  }
- document.addEventListener('keydown',ev=>{if(ev.defaultPrevented||ev.repeat||ev.ctrlKey||ev.altKey||ev.metaKey)return;const t=ev.target;if(t&&(/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(t.tagName)||t.isContentEditable))return;const action=({w:'next',s:'prev',a:'first',d:'last'})[ev.key.toLowerCase()];if(action){ev.preventDefault();acts[action]()}},true);
+ // Presenter navigation is owned by bootPublic, not the DMS connection.
  document.addEventListener('mousedown',ev=>{if(ev.button===1&&root.contains(ev.target)&&!ev.target.closest('a,iframe,video,input,textarea,select'))ev.preventDefault()},true);
  document.addEventListener('auxclick',ev=>{if(ev.button===1&&root.contains(ev.target)&&!ev.target.closest('a,iframe,video,input,textarea,select')){ev.preventDefault();if(!paired)pairingPanel();else toggle()}},true);
  // No automatically triggered browser prompts. Show in-page pairing on launch with assigned cues.
@@ -3877,11 +3961,65 @@ function setupDmsQrBroadcaster(root,tool,show,acts,lbl){
 /* FGF Studio Cue runtime alpha.41.2 — original paired transport restored. */
 /* FGF 0.1.0-alpha.41.2 — restore the alpha.40 DMS path; keep alpha.41 trigger scheduling.
    All diagnostics stay in the private Show runtime. Never persist pairing codes. */
+function fgf49FindBlock(p,ref){let found=null;const walk=(bs)=>{for(const [i,b] of (bs||[]).entries()){if(!b)continue;if(String(b.id||i)===String(ref)){found=b;return}walk(b.children);if(found)return}};walk(p.blocks);return found}
+// alpha.49.3: classify only explicit card labels/groups/borders and recognizable page types.
+function fgf493Group(value){
+ const t=String(value||'').toLowerCase().replace(/[_-]+/g,' ').trim().replace(/\s+/g,' ');
+ if(/^(?:base card(?:\s*\(\d+\))?|normal|base)$/.test(t))return 'normal';
+ if(/^(?:partners?|partnerships?)(?:\s*\(\d+\))?$/.test(t))return 'partner';
+ if(/^(?:sponsors?|sponsorships?)(?:\s*\(\d+\))?$/.test(t))return 'sponsor';
+ if(/^(?:deets|catch up(?: deets)?(?:\s*(?:\(1io\)|1io|initial|first))?)(?:\s*\(\d+\))?$/.test(t))return 'catchup';
+ if(/^(?:after(?: talk)?)(?:\s*\(\d+\))?$/.test(t))return 'after';
+ if(/^(?:ending(?: talk| sponsor)?|outro)(?:\s*\(\d+\))?$/.test(t))return 'ending';
+ if(/^credits?(?:\s*\(\d+\))?$/.test(t))return 'credits';
+ if(/^(?:special|uni|fan|obs)(?:\s*\(\d+\))?$/.test(t))return t.split(/[ (]/)[0];
+ if(/^(?:title|opener|curtain cue|chat thank you|thank you|last card|go away segment)(?:\s*\(\d+\))?$/.test(t))return t.replace(/\s*\(\d+\)$/,'');
+ return '';
+}
+function fgf493CardGroup(c){return [c.deck_border_type,c.group,c.label].map(fgf493Group).find(g=>g&&g!=='normal')||fgf493Group(c.label)||fgf493Group(c.group)||'';}
+function fgf493PageGroup(p){
+ const clean=String(p.title||'').toLowerCase().replace(/[_-]+/g,' ').trim();
+ const exact=fgf493Group(clean);if(exact&&exact!=='normal')return exact;
+ // Restrict title inference to heading prefixes, not incidental keywords in research text.
+ if(/^(?:partners?|partnerships?)\b/.test(clean))return 'partner';
+ if(/^(?:sponsors?|sponsorships?)\b/.test(clean))return 'sponsor';
+ if(/^catch up\b/.test(clean))return 'catchup';
+ if(/^after(?: talk)?\b/.test(clean))return 'after';
+ if(/^ending\b/.test(clean))return 'ending';
+ if(/^credits?\b/.test(clean))return 'credits';
+ return ({sponsor:'sponsor',credits:'credits',outro:'ending',thanks:'thank you',intro:'opener',hero:'title'})[p.template]||'normal';
+}
+function fgf493ResolveCard(cfg,p,entry){
+ const cards=(cfg.stores||[]).flatMap(s=>(s.cards||[]).map(c=>({...c,collection:s.file}))).filter(c=>c.id&&c.collection&&(!c.type||c.type==='source_analyzer'));
+ const isZero=c=>/^base card\s*\(0\)$/i.test(String(c.label||'').trim());
+ const isBase=c=>isZero(c)||(/^base card(?:\s*\(\d+\))?$/i.test(String(c.label||'').trim())&&(!fgf493CardGroup(c)||fgf493CardGroup(c)==='normal'));
+ const bases=cards.filter(isBase),zero=bases.find(isZero),base=zero||bases[0];
+ // Multiple imported collections: prefer the collection of an explicit card on this page,
+ // otherwise the first imported collection containing an eligible Base Card (0).
+ const preferred=(cfg.entries||[]).find(c=>c.pageId===p.id&&c.card&&!c.automated)?.card?.collection||base?.collection;
+ const local=cards.filter(c=>c.collection===preferred),localBases=local.filter(isBase);
+ const chosenBase=localBases.find(isZero)||localBases[0]||base;
+ const group=fgf493PageGroup(p);
+ // Only a unique matching special card in the episode collection is safe to infer.
+ // Multiple cards with the same category are not interchangeable.
+ const specials=(chosenBase?cards.filter(c=>c.collection===chosenBase.collection):local).filter(c=>group!=='normal'&&fgf493CardGroup(c)===group&&!isBase(c));
+ const named=specials.filter(c=>fgf493Group(c.label)===group);const chosen=specials.length===1?specials[0]:named.length===1?named[0]:chosenBase;
+ return chosen?{collection:chosen.collection,id:chosen.id,label:chosen.label,group:chosen===chosenBase?'normal':group}:null;
+}
+window.FGF493ResolveCard=fgf493ResolveCard;
+function fgf49CueData(p,entry){
+ const text=(v,n)=>String(v??'').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g,'').slice(0,n);
+ const link=v=>{try{const u=new URL(String(v||''));if(!['http:','https:'].includes(u.protocol)||u.username||u.password||u.hostname.endsWith('.local')||/^(localhost|127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2[0-9]|3[01])\.|0\.|\[)/i.test(u.hostname)||[...u.searchParams.keys()].some(k=>/^(token|access_token|api[_-]?key|password|secret|auth|signature|pin|code)$/i.test(k)))return '';return u.href.length<=2000?u.href:''}catch{return ''}};
+ let title=p.title,main=p.lede,detail=p.body,href=p.url;
+ if(entry.scope==='source'){const src=window.FGFStage.sourceItems(p)[Number(entry.ref)];if(!src)throw Error('Source no longer exists');title=src.title;main=src.claim||'';detail=[src.note,src.limits].filter(Boolean).join('\n');href=src.url;}
+ if(entry.scope==='block'){const b=fgf49FindBlock(p,entry.ref);if(!b)throw Error('Section no longer exists');title=b.title||p.title;main=b.text;detail=b.detail;href=b.url||((Number(b.sourceIndex)>0||b.citationFooter===true||['citation','linklist','document','journeycard','cardgrid'].includes(b.type)||(b.type==='qa'&&['citation','media'].includes(b.qaRightMode)))?window.FGFStage.sourceItems(p)[Number(b.sourceIndex)]?.url:'');}
+ return {claim:text(title,500),evidence:text(main,4000),openQuestion:text(detail,5000),sourceLink:link(href)};
+}
 function setupFgfStudioCues(root,show,tool,data,currentIndex,dms){
  const cfg=data?.project?.studioCues;
- if(!cfg||cfg.schema!=='FGF/studio-cues/1'||!Array.isArray(cfg.entries)||!cfg.entries.length)return;
+ if(!cfg||cfg.schema!=='FGF/studio-cues/1'||!Array.isArray(cfg.entries)||(!cfg.entries.length&&!(cfg.autoPages||[]).length))return;
  let enabled=cfg.enabled===true,lastPageId='',firstHighlight=false,activeBlock='',activeSource='',busySource=false;
- let queue=Promise.resolve(),sendNumber=0;
+ let queue=Promise.resolve(),sendNumber=0,focusGeneration=0,focusKey='',pendingPageChange=false,pendingSourceChange='';
  const log=[];
  const auto=document.createElement('button');auto.type='button';auto.id='fgf-auto-cues';
  auto.style.cssText='background:#182c25;color:#c3efd5;border:1px solid #448d6b;border-radius:5px;padding:7px 9px;font-weight:650;white-space:nowrap';
@@ -3902,7 +4040,7 @@ function setupFgfStudioCues(root,show,tool,data,currentIndex,dms){
  const dialog=document.createElement('section');dialog.id='fgf-cue-diagnostics';dialog.hidden=true;
  dialog.style.cssText='position:fixed;z-index:100009;right:10px;bottom:70px;max-height:min(74vh,640px);overflow-y:auto;box-sizing:border-box;width:min(470px,calc(100vw - 20px));padding:15px;border:2px solid #7acb9e;border-radius:12px;background:#102720;color:#f4fff7;box-shadow:0 9px 34px #000b;font:13px system-ui,sans-serif';
  const title=document.createElement('strong');title.textContent='Private DMS Cue Diagnostics';title.style.cssText='font-size:16px';
- const hint=document.createElement('p');hint.textContent='A paired status proves /status access, not /cue delivery. Test a known registered card, then inspect DMS’s response below. Pairing codes are not recorded. Review DMS error text for private asset names before sharing.';
+ const hint=document.createElement('p');hint.textContent='FGF Show alpha.49.3. Pairing proves /status access, not /cue delivery. First test a known manual card; then select Automated Cue · current page (test). ACKNOWLEDGED means DMS reported a deck acknowledgement, not visual verification. NO MATCH means no cue is configured for that event. Pairing codes are not recorded. Review DMS error text for private asset names before sharing.';
  hint.style.cssText='margin:8px 0;line-height:1.45';
  const actions=document.createElement('div');actions.style.cssText='display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:10px 0';
  const picker=document.createElement('select');picker.id='fgf-cue-test-picker';picker.style.cssText='flex:1 1 230px;min-width:130px;color:#fff;background:#1b3b2f;padding:8px;border:1px solid #6bb289;border-radius:5px';
@@ -3917,20 +4055,37 @@ function setupFgfStudioCues(root,show,tool,data,currentIndex,dms){
  function pageId(){return String(page().id||'')}
  function triggerOf(c){return ['load','highlight','change'].includes(c?.trigger)?c.trigger:(c?.scope==='page'?'load':c?.scope==='source'?'change':'highlight')}
  function scopeOrder(c){return c?.scope==='page'?0:c?.scope==='block'?1:2}
+ function explicitMatches(id,trigger,scope,ref=''){return cfg.entries.filter(c=>c?.pageId===id&&c.scope===scope&&String(c.ref||'')===String(ref)&&triggerOf(c)===trigger)}
+ function defaultCue(id,trigger,scope,ref=''){const a=(cfg.autoPages||[]).find(x=>x.pageId===id);if(!a)return null;const on=a.entire||(trigger==='load'?scope==='page'&&a.load:trigger==='highlight'?a.highlight:trigger==='change'&&(a.change??a.sourceChange));if(!on||(trigger==='load'&&scope!=='page'))return null;return {pageId:id,trigger,scope,ref,automated:true,display:'qr-data',generated:true};}
  function matches(id,trigger,scope,ref=''){
-  return cfg.entries.filter(c=>c?.pageId===id&&c.scope===scope&&String(c.ref||'')===String(ref)&&triggerOf(c)===trigger)
+  const explicit=explicitMatches(id,trigger,scope,ref),wild=scope==='page'?[]:explicitMatches(id,trigger,scope,'*').filter(c=>c.automated).map(c=>({...c,ref,generated:true}));
+  const fallback=wild[0]||defaultCue(id,trigger,scope,ref);
+  if(explicit.some(c=>c.automated||c.card)||!fallback)return explicit;
+  if(!explicit.length)return [fallback];
+  const extra=explicit[0];return [{...fallback,board:extra.board||'',display:extra.display&&extra.display!=='keep'?extra.display:fallback.display,generated:false}];
  }
- function sortedLoad(id){return cfg.entries.filter(c=>c?.pageId===id&&triggerOf(c)==='load').sort((a,b)=>scopeOrder(a)-scopeOrder(b)||String(a.ref||'').localeCompare(String(b.ref||''),undefined,{numeric:true}))}
- function paint(){auto.textContent='Auto Cues: '+(enabled?'ON':'OFF');auto.title=enabled?'Disable automatic DMS cues':'Enable automatic DMS cues'}
+ // A single physical transition may be both Change and Load/Highlight. A manual
+ // card wins only for that transition. Prefer the more specific final trigger.
+ function combined(id,triggers,scope,ref=''){
+  const list=triggers.flatMap(t=>matches(id,t,scope,ref));
+  const manual=list.filter(c=>!c.automated&&c.card),automatic=list.filter(c=>c.automated);
+  const card=manual.at(-1)||automatic.at(-1);const board=list.filter(c=>c.board).at(-1)?.board||'';
+  const display=list.filter(c=>c.display&&c.display!=='keep'&&(!card||!c.automated||card.automated)).at(-1)?.display||card?.display||'keep';
+  if(card)return [{...card,board,display}];return list.length?[{...list.at(-1),board,display}]:[];
+ }
+ function sortedLoad(id,changed=false){const list=cfg.entries.filter(c=>c?.pageId===id&&triggerOf(c)==='load'&&c.scope!=='page'&&c.ref!=='*').sort((a,b)=>scopeOrder(a)-scopeOrder(b)||String(a.ref||'').localeCompare(String(b.ref||''),undefined,{numeric:true}));const actions=[...combined(id,changed?['change','load']:['load'],'page'),...list];return actions.some(c=>!c.automated&&c.card)?actions.flatMap(c=>!c.automated?[c]:c.board?[{...c,automated:false,card:null,display:'keep'}]:[]):actions;}
+
+ function paint(){auto.textContent='Studio Cues: '+(enabled?'ON':'OFF');auto.title=enabled?'Disable all manual and automated cue delivery':'Enable manual and automated cue delivery'}
  function note(v){state.textContent=v;state.title=v}
- function record(v){log.push(v);if(log.length>24)log.shift();output.textContent=log.join('\n');output.scrollTop=output.scrollHeight}
+ function record(v){log.push(v);if(log.length>160)log.shift();output.textContent=log.join('\n');output.scrollTop=output.scrollHeight}
  function cueTitle(c){const p=data.project.pages.find(x=>x.id===c.pageId);const pnum=data.project.pages.indexOf(p)+1;
-  return 'Page '+(pnum||'?')+' · '+(c.scope==='block'?'Section':String(c.scope||'Page'))+' / '+triggerOf(c)+' · '+(c.card?.id?'Deck Card':'Board/display')}
+  return 'Page '+(pnum||'?')+' · '+(c.scope==='block'?'Section':String(c.scope||'Page'))+' / '+triggerOf(c)+' · '+(c.automated?'Automated Cue':c.card?.id?'Manual Deck Card':'Board/display')}
  function refillPicker(){const old=picker.value;picker.replaceChildren();for(let i=0;i<cfg.entries.length;i++){
   const op=document.createElement('option');op.value=String(i);op.textContent=cueTitle(cfg.entries[i]);picker.append(op)
  }
+ if((cfg.stores||[]).length||(cfg.autoPages||[]).some(x=>x.pageId===pageId())){const op=document.createElement('option');op.value='auto-current';op.textContent='Automated Cue · current page (test)';picker.append(op)}
   if([...picker.options].some(o=>o.value===old))picker.value=old;
-  else{const first=cfg.entries.findIndex(c=>c.pageId===pageId());picker.value=String(first>=0?first:0)}
+  else{const first=cfg.entries.findIndex(c=>c.pageId===pageId());picker.value=first>=0?String(first):[...picker.options].some(o=>o.value==='auto-current')?'auto-current':'0'}
  }
  diagBtn.onclick=()=>{refillPicker();dialog.hidden=!dialog.hidden};close.onclick=()=>{dialog.hidden=true};
  copy.onclick=()=>{const safe=['FGF cue delivery diagnostics (review for asset names; no pairing code)',...log].join('\n');
@@ -3949,45 +4104,47 @@ function setupFgfStudioCues(root,show,tool,data,currentIndex,dms){
   if(!entry||(!enabled&&!manual))return Promise.resolve(false);
   if(!dms?.isPaired?.()){note('DMS not paired · no cue sent');record('BLOCKED · '+reason+' · DMS is not paired');return Promise.resolve(false)}
   const wire=legacyCue(entry),context={pageId:String(id||entry.pageId||pageId()),reason:String(reason||'studio cue')};
+  if(entry.automated){try{const target=data.project.pages.find(p=>p.id===entry.pageId);if(!target)throw Error('Cue page missing');const selected=fgf493ResolveCard(cfg,target,entry);if(!selected)throw Error('No Base Card found. Import the complete episode .buttstore in FGF.');wire.card={collection:selected.collection,id:selected.id};wire.automated=fgf49CueData(target,entry);record('AUTO CARD · '+selected.label+' · '+selected.group);}catch(err){note(err.message);record('BLOCKED · '+err.message);return Promise.resolve(false)}}
   const number=++sendNumber;
   note('Sending cue #'+number+' · '+reason+' …');record('#'+number+' POST /v1/cue · '+cueTitle(entry)+' · '+reason);
   // Use the original FGF→DMS bridge method, not a second requester or fetch path.
   return dms.sendCue(wire,context).then(result=>{
    const accepted=result?.accepted===true;
-   const msg=accepted?'ACCEPTED / queued by DMS':result?.accepted===false?'REJECTED by DMS':'RESPONSE without accepted=true';
+   const msg=accepted?(result?.status==='acknowledged'?'ACKNOWLEDGED by Deck Card Widget':'ACCEPTED / queued by DMS'):result?.accepted===false?'REJECTED by DMS':'RESPONSE without accepted=true';
    note('Cue #'+number+' · '+msg);record('#'+number+' '+msg+(result?.error?' · '+String(result.error).slice(0,110):''));return accepted;
   }).catch(err=>{const message=String(err?.message||err).slice(0,175);note('Cue #'+number+' ERROR: '+message);record('#'+number+' ERROR · '+message);return false});
  }
- function sendList(list,reason,id){if(!enabled||!list.length)return queue;
-  for(const c of list)queue=queue.catch(()=>{}).then(()=>transmit(c,reason,id));return queue;
+ function sendList(list,reason,id){if(!enabled){record('SKIP · '+reason+' · Studio Cues OFF');return queue}if(!list.length){record('NO MATCH · '+reason+' · page '+(data.project.pages.findIndex(p=>p.id===id)+1));return queue}
+  const generation=list.some(c=>triggerOf(c)==='highlight'||triggerOf(c)==='load')?++focusGeneration:focusGeneration;for(const c of list)queue=queue.catch(()=>{}).then(()=>{if(c.generated&&c.trigger==='highlight'&&generation!==focusGeneration){record('SUPERSEDED · '+reason);return false;}return transmit(c,reason,id)});return queue;
  }
  function selectedSourceIndex(){return Math.max(0,Math.min(Number(sourcePicker.value)||0,Math.max(0,window.FGFStage.sourceItems(page()).length-1)))}
  function refreshSources(){const items=window.FGFStage.sourceItems(page());const keep=String(page().activeSource||0);sourcePicker.replaceChildren();items.forEach((item,i)=>{const opt=document.createElement('option');opt.value=String(i);opt.textContent=(i===0?'Primary: ':'Source '+(i+1)+': ')+String(item.title||'Untitled').slice(0,44);sourcePicker.append(opt)});sourcePicker.value=keep;sourceFocus.disabled=!items.length;sourceOpen.disabled=!items.length;}
  function clearStageMarks(){show.querySelectorAll('.fgf-cue-active,.fgf-cue-source-active').forEach(el=>{el.classList.remove('fgf-cue-active','fgf-cue-source-active');el.style.outline=''})}
- function leaveSection(reason='section leaving'){
-  if(!activeBlock)return queue;
-  const old=activeBlock;activeBlock='';clearStageMarks();return sendList(matches(pageId(),'change','block',old),reason,pageId());
- }
+ function leaveSection(){activeBlock='';clearStageMarks();return queue;}
+ function focusCue(scope,ref,reason,forced=false){const key=scope+':'+ref;const changed=forced||focusKey!==key;focusKey=key;focusGeneration++;firstHighlight=true;return sendList(combined(pageId(),changed?['change','highlight']:['highlight'],scope,ref),reason,pageId());}
  function firePageHighlight(reason='page highlighted'){
-  if(!enabled)return queue;
-  leaveSection('section leaving for page');activeSource='';firstHighlight=true;
-  record('HIGHLIGHT PAGE · page '+(currentIndex()+1));
-  return sendList(matches(pageId(),'highlight','page'),reason,pageId());
+  if(!enabled)return queue;leaveSection();activeSource='';record('HIGHLIGHT PAGE · page '+(currentIndex()+1));return focusCue('page','',reason);
  }
  function fireSourceHighlight(raw,reason='source highlighted',keepSection=false){
-  if(!enabled)return queue;
-  const src=String(raw);if(!keepSection)leaveSection('section leaving for source');
-  activeSource=src;sourcePicker.value=src;firstHighlight=true;
-  const panel=show.querySelector('.stage-proof,.fgf-journey-proof');if(panel&&!keepSection){panel.classList.add('fgf-cue-source-active');panel.style.outline='2px solid #8af0ba'}
-  record('HIGHLIGHT SOURCE '+(Number(src)+1)+' · page '+(currentIndex()+1));
-  return sendList(matches(pageId(),'highlight','source',src),reason,pageId());
+  if(!enabled)return queue;const src=String(raw);if(!window.FGFStage.sourceItems(page())[Number(src)])return queue;if(!keepSection)leaveSection();
+  activeSource=src;sourcePicker.value=src;const panel=show.querySelector('.stage-proof,.fgf-journey-proof');if(panel&&!keepSection){panel.classList.add('fgf-cue-source-active');panel.style.outline='2px solid #8af0ba'}
+  const forced=pendingSourceChange===src;pendingSourceChange='';record('HIGHLIGHT SOURCE '+(Number(src)+1)+' · page '+(currentIndex()+1));return focusCue('source',src,reason,forced);
+ }
+ function fireBlockHighlight(id,reason='section highlighted',node=null){
+  if(!enabled||!fgf49FindBlock(page(),id))return queue;activeBlock=String(id);activeSource='';clearStageMarks();if(node){node.classList.add('fgf-cue-active');node.style.outline='2px solid #8af0ba'}
+  record('HIGHLIGHT SECTION · '+reason);return focusCue('block',String(id),reason);
+ }
+ function nativeFocus(scope,ref,reason){
+  if(scope==='source')return fireSourceHighlight(ref,reason);
+  if(scope==='block')return fireBlockHighlight(ref,reason,[...show.querySelectorAll('[data-fgf-child-id]')].find(n=>n.dataset.fgfChildId===ref));
+  return firePageHighlight(reason);
  }
  const holdNotice=()=>{const node=document.createElement('div');node.className='fgf-cue-source-hold';node.textContent='Please hold · updating Deck Card / Pinboard before opening source…';node.style.cssText='position:absolute;z-index:999;top:15%;left:10%;right:10%;padding:18px;background:#153829;color:#fff;border:2px solid #9ef4bb;border-radius:12px;text-align:center;box-shadow:0 10px 35px #000b';show.append(node);return node};
  function runSourceChange(raw,reason,resume){
-  const src=String(raw);const list=matches(pageId(),'change','source',src);
+  const src=String(raw);const list=combined(pageId(),['change','highlight'],'source',src);
   if(!enabled||!list.length||!dms?.isPaired?.()){resume?.();return Promise.resolve(false)}
   if(busySource)return Promise.resolve(false);
-  busySource=true;leaveSection('section leaving for source change');
+  busySource=true;leaveSection();focusKey='source:'+src;
   const hold=holdNotice();record('CHANGE SOURCE '+(Number(src)+1)+' · queued before opening');
   return sendList(list,reason,pageId()).then(()=>new Promise(ok=>setTimeout(ok,1410))).finally(()=>{
    hold.remove();busySource=false;resume?.();
@@ -3997,9 +4154,10 @@ function setupFgfStudioCues(root,show,tool,data,currentIndex,dms){
  function openSource(raw){const src=String(raw);const dest=publicSourceUrl(src);
   if(!dest){note('Selected source has no public URL to open');record('SOURCE OPEN skipped · no public HTTP/HTTPS URL');return}
   // Claim a tab within the real click gesture, before the asynchronous DMS cue delay.
+  if(busySource){record('SOURCE OPEN skipped · previous source opening in progress');return}
   const tab=window.open('about:blank','_blank');if(tab)try{tab.opener=null;tab.document.title='FGF · preparing source';tab.document.body.textContent='Please hold · applying Studio Cue…'}catch{}
   const resume=()=>{if(tab&&!tab.closed){try{tab.location.replace(dest)}catch{tab.location.href=dest}}else{note('Browser blocked the source tab; use the original source link to open it.')}};
-  runSourceChange(src,'source open',resume);
+  if(!matches(pageId(),'change','source',src).length){fireSourceHighlight(src,'source opened');resume();return}runSourceChange(src,'source open',resume);
  }
  pageFocus.onclick=()=>firePageHighlight('page highlighted by control');
  sourceFocus.onclick=()=>{const src=String(selectedSourceIndex());const tab=show.querySelector('[data-source-select="'+src+'"]');if(tab&&Number(page().activeSource||0)!==Number(src)){tab.click();return}fireSourceHighlight(src,'source highlighted by control')};
@@ -4010,66 +4168,61 @@ function setupFgfStudioCues(root,show,tool,data,currentIndex,dms){
   const href=window.FGFStage.url(link.href||'');if(!href)return;
   const src=window.FGFStage.sourceItems(page()).findIndex(item=>window.FGFStage.url(item?.url||'')===href);
   if(src<0)return;
-  const change=matches(pageId(),'change','source',String(src));
-  if(!change.length){fireSourceHighlight(src,'source citation highlighted',true);return}
+  const change=explicitMatches(pageId(),'change','source',String(src));
+  if(!change.length&&!defaultCue(pageId(),'change','source',String(src))){fireSourceHighlight(src,'source citation highlighted',true);return}
   e.preventDefault();e.stopImmediatePropagation();openSource(src);
  },true);
- test.onclick=()=>{const entry=cfg.entries[Number(picker.value)];if(!entry)return;
+ test.onclick=()=>{let entry=picker.value==='auto-current'?{pageId:pageId(),scope:'page',ref:'',trigger:'highlight',automated:true,display:'qr-data'}:cfg.entries[Number(picker.value)];if(!entry)return;
+  if(entry.ref==='*'){const target=data.project.pages.find(p=>p.id===entry.pageId);const ref=entry.scope==='source'?String(target?.id===pageId()?selectedSourceIndex():target?.activeSource||0):String((target?.id===pageId()?activeBlock:'')||target?.blocks?.[0]?.id||'');if(!ref){record('Choose a section before testing On Click');return}entry={...entry,ref};}
   if(!dms?.isPaired?.()){record('Manual test paused: pair DMS first');note('Pair DMS first');dms?.openPair?.();return}
   test.disabled=true;transmit(entry,'manual cue test',entry.pageId,true).finally(()=>{test.disabled=false})
  };
- function pageLoaded(force=false){const id=pageId();if(!id||(!force&&id===lastPageId))return;
-  lastPageId=id;firstHighlight=false;activeBlock='';activeSource='';refreshSources();record('VIEW page '+(currentIndex()+1)+' · '+sortedLoad(id).length+' Load mapping(s), including source-level Load cues');
-  sendList(sortedLoad(id),'page load',id);
+ function installViewerFocus(){
+  // Private show-only controls. They never enter Public HTML or project data.
+  for(const node of show.querySelectorAll('[data-fgf-cue-source],.stage-proof,.fgf-journey-proof,[data-fgf-child-id]')){
+   if(node.matches('.stage-proof')&&!node.querySelector('.proof-viewport,.proof-source-tabs,.fgf-source-inline-citation'))continue;
+   if(node.matches('[data-fgf-child-id]')&&![...node.querySelectorAll('iframe,video,.fgf473-relay,.fgf36-embed')].some(m=>m.closest('[data-fgf-child-id]')===node))continue;
+   if(node.querySelector(':scope > [data-fgf-cue-focus-button]'))continue;
+   const btn=document.createElement('button');btn.type='button';btn.dataset.fgfCueFocusButton='1';btn.textContent='Highlight for cue';btn.title='Send this viewer or section to Studio Cues without interacting inside the embedded website';btn.style.cssText='font-size:12px;padding:4px 8px;align-self:flex-start;max-width:100%;flex:0 0 auto;position:relative;z-index:2';
+   btn.addEventListener('click',e=>{e.stopPropagation();if(node.dataset.fgfCueSource!==undefined)fireSourceHighlight(node.dataset.fgfCueSource,'viewer cue button');else if(node.dataset.fgfChildId)fireBlockHighlight(node.dataset.fgfChildId,'section viewer cue button',node);else fireSourceHighlight(String(page().activeSource||0),'proof viewer cue button');show.focus({preventScroll:true})});node.prepend(btn);
+  }
+ }
+ function pageLoaded(force=false){installViewerFocus();const id=pageId();if(!id||(!force&&id===lastPageId))return;
+  lastPageId=id;focusGeneration++;firstHighlight=false;activeBlock='';activeSource='';focusKey='page:';pendingSourceChange='';refreshSources();const list=sortedLoad(id,pendingPageChange);pendingPageChange=false;record('VIEW page '+(currentIndex()+1)+' · '+list.length+' entry cue(s)');
+  sendList(list,'page entry',id);
  }
  auto.onclick=()=>{enabled=!enabled;paint();note(enabled?'Auto Cues enabled':'Manual control only');record('Auto Cues '+(enabled?'ON':'OFF'));
   if(enabled)pageLoaded(true)};
- root.addEventListener('fgf-presentation-page',()=>pageLoaded());
- root.addEventListener('fgf-cue-page-leave',e=>{
-  const old=String(e.detail?.pageId||'');
-  sendList(matches(old,'change','page'),'page leaving',old);
-  if(activeBlock)sendList(matches(old,'change','block',activeBlock),'section leaving after page change',old);
-  activeBlock='';activeSource='';firstHighlight=false;lastPageId='';clearStageMarks();
- });
+ root.addEventListener('fgf-presentation-page',e=>{record('NAVIGATION · '+String(e.detail?.reason||'render')+' · page '+(currentIndex()+1));pageLoaded()});
+ root.addEventListener('fgf-cue-page-leave',()=>{focusGeneration++;pendingPageChange=true;activeBlock='';activeSource='';firstHighlight=false;lastPageId='';clearStageMarks();});
+ // Native selection controls emit semantic events. Ignore their original click,
+ // especially when navigation already detached the old page from the DOM.
  show.addEventListener('click',e=>{
-  if(!enabled)return;
-  const sourceButton=e.target.closest?.('[data-source-select]');if(sourceButton)return; // handled by stage source-select callback
-  if(e.target.closest?.('a,input,select,textarea,video,iframe'))return;
-  if(!firstHighlight){firstHighlight=true;sendList(matches(pageId(),'highlight','page'),'page first highlight',pageId())}
-  const node=e.target.closest?.('.fgf-block[data-block-index]');
-  if(node&&show.contains(node)){
-   const i=Number(node.dataset.blockIndex);const b=(Array.isArray(page().blocks)?page().blocks:[]).filter(x=>x&&x.type)[i];if(!b)return;
-   const id=String(node.dataset.fgfChildId||b.id||i);
-   if(activeBlock===id){leaveSection('section deselected by second click');return}
-   if(activeBlock)leaveSection('section leaving for another section');
-   activeBlock=id;activeSource='';sendList(matches(pageId(),'highlight','block',id),'section highlighted',pageId());
-   clearStageMarks();node.classList.add('fgf-cue-active');node.style.outline='2px solid #8af0ba';
-   // Citations embedded in a highlighted section also qualify as Source Highlight.
-   const src=Number(b.sourceIndex);if(Number.isInteger(src)&&b.citationFooter===true)fireSourceHighlight(String(src),'source citation section highlighted',true);
-   return;
-  }
-  if(e.target.closest?.('.stage-proof,.fgf-journey-proof,.fgf-source-inline-citation,.fgf-journey-proof')){
-   const src=String(page().activeSource||0);fireSourceHighlight(src,'source preview highlighted');return;
-  }
-  // Clicking outside a highlighted section is a deliberate Section On Change / loss of focus.
-  if(activeBlock)leaveSection('section leaving for page background');
+  if(!enabled||!show.contains(e.target))return;
+  if(e.target.closest?.('[data-flow-go],[data-route-back],[data-route-restart],[data-source-select],[data-fgf36-tab],[data-fgf36-gallery-shift],[data-fgf37-map-select],[data-fgf37-facet],[data-fgf36-tab-scroll],[data-fgf37-info-toggle],[data-fgf38-media-toggle],[data-action],.fgf474-controls,.fgf473-relay-bar,a,input,select,textarea,video,iframe'))return;
+  const dedicated=e.target.closest?.('[data-fgf-cue-source]');
+  const node=e.target.closest?.('[data-fgf-child-id],.fgf-block[data-block-index]');
+  // Innermost selectable source/section wins, even inside a perspective or complex wrapper.
+  if(dedicated&&(!node||!dedicated.contains(node))){fireSourceHighlight(dedicated.dataset.fgfCueSource,'viewer source highlighted');return;}
+  if(node){const fallback=(page().blocks||[])[Number(node.dataset.blockIndex)];const id=String(node.dataset.fgfChildId||fallback?.id||'');const b=fgf49FindBlock(page(),id);
+   if(b){fireBlockHighlight(id,'section highlighted',node);return;}}
+  if(e.target.closest?.('.stage-proof,.fgf-journey-proof,.fgf-source-inline-citation,.fgf37-spotlight-source,.fgf-document-viewport')){fireSourceHighlight(String(page().activeSource||0),'source preview highlighted');return;}
+  if(e.target.closest?.('button,summary'))return;
+  firePageHighlight('page background highlighted');
  });
- show.addEventListener('fgf-before-source-select',e=>{
-  if(!enabled||busySource)return;
-  const idx=String(e.detail?.sourceIndex);const list=matches(pageId(),'change','source',idx);
-  if(!list.length||!dms?.isPaired?.())return;
-  e.preventDefault();runSourceChange(idx,'source tab change',e.detail?.resume);
- });
+ show.addEventListener('fgf-stage-cue-focus',e=>{if(e.detail?.index!==currentIndex())return;nativeFocus(e.detail.scope,e.detail.ref,e.detail.reason)});
+ show.addEventListener('fgf-before-source-select',e=>{if(enabled&&e.detail?.index===currentIndex())pendingSourceChange=String(e.detail.sourceIndex);});
  show.addEventListener('fgf-source-change',e=>{
   if(e.detail?.index!==currentIndex())return;
-  fireSourceHighlight(String(e.detail?.sourceIndex),'source tab highlighted');
+  installViewerFocus();refreshSources();fireSourceHighlight(String(e.detail.sourceIndex),'source tab highlighted');
  });
+ for(const name of ['fgf-viewer-change','fgf-media-cue-change'])show.addEventListener(name,e=>{if(e.detail?.index===currentIndex()){installViewerFocus();fireSourceHighlight(String(e.detail.sourceIndex),'source viewer updated')}});
  window.addEventListener('fgf-dms-paired',()=>{record('DMS paired · status channel available');if(enabled){lastPageId='';pageLoaded(true)}});
  window.addEventListener('fgf-dms-state',e=>{
   if(['unpaired','invalid','offline'].includes(e.detail?.state)){note('DMS '+String(e.detail?.state));record('DMS '+String(e.detail?.state)+' · check pairing/bridge')}
  });
  paint();note(enabled?(dms?.isPaired?.()?'Ready to send cues':'Pair DMS to send cues'):'Manual control only');
- record('Legacy /v1/cue transport restored. Assignments: '+cfg.entries.length+'. No cue has been sent yet.');
+ record('FGF alpha.49.3 · Hybrid /v1/cue. Manual/explicit mappings: '+cfg.entries.length+' · Automated pages: '+(cfg.autoPages||[]).length+' · Base Card selection is automatic. No cue has been sent yet.');
 }
 
 function bootPublic(){
@@ -4102,32 +4255,42 @@ function bootPublic(){
   root.style.setProperty('--fgf-obs-fs-art',/^data:image\/(?:png|jpeg|webp);base64,/.test(bg||'')?`url("${bg}")`:'none');
   root.classList.toggle('fgf-obs-bg',!!bg&&scene==='broadcast'&&!!document.fullscreenElement)
  }
- function redraw(){
+ function redraw(reason='refresh'){
   mount(show,data.project,index,{scene,locked:false,routeHistory:routeTrail.length,mapReturn:routeTrail.some(i=>pages[i]?.template==='journeymap')});
   lbl.textContent=`Page ${index+1} / ${pages.length} · ${pages[index]?.title||''}`;
   tool.querySelector('[data-control="routeBack"]').disabled=!routeTrail.length;
   tool.querySelector('[data-control="layout"]').textContent=scene==='web'?'OBS-View':'Full-Proof';
   tool.querySelector('[data-control="fullscreen"]').textContent=document.fullscreenElement?'Return Screen':'Fullscreen';
-  picker.value=scene;setStageBackground();root.dispatchEvent(new CustomEvent('fgf-presentation-page',{detail:{index}}));
+  picker.value=scene;setStageBackground();root.dispatchEvent(new CustomEvent('fgf-presentation-page',{detail:{index,reason:typeof reason==='string'?reason:'refresh'}}));
  }
- function go(n,record=false){
+ function go(n,record=false,reason='page navigation'){
   const dest=Math.max(0,Math.min(n,pages.length-1));if(!eligible(dest))return;
   if(record&&dest!==index){routeTrail.push(index);if(routeTrail.length>100)routeTrail.shift()}
   if(dest!==index)root.dispatchEvent(new CustomEvent('fgf-cue-page-leave',{detail:{pageId:String(pages[index]?.id||'')}}));
-  index=dest;redraw();show.focus({preventScroll:true})
+  index=dest;redraw(reason);show.focus({preventScroll:true})
  }
- const backRoute=()=>{while(routeTrail.length){const to=routeTrail.pop();if(eligible(to)){go(to);return}}};
- const resetRoute=()=>{routeTrail.length=0;go(first())};
+ const backRoute=()=>{while(routeTrail.length){const to=routeTrail.pop();if(eligible(to)){go(to,false,'return to route');return}}};
+ const resetRoute=()=>{routeTrail.length=0;go(first(),false,'restart route')};
  const sceneHold=()=>['start','intro','ad','outro','thanks'].includes(scene);
  const returnMain=()=>{if(sceneHold()){scene='broadcast';go(first());return true}return false};
  const acts={prev:()=>go(findFrom(index,-1)),next:()=>go(findFrom(index,1)),routeBack:backRoute,routeReset:resetRoute,first:()=>go(first()),last:()=>go(last()),fullscreen:()=>{if(!document.fullscreenElement)root.requestFullscreen?.().catch(()=>{});else document.exitFullscreen?.()},focus:()=>show.focus({preventScroll:true}),layout:()=>{scene=scene==='web'?'broadcast':'web';redraw();show.focus({preventScroll:true})},refresh:redraw};
  tool.addEventListener('click',e=>{const node=e.target.closest('[data-control]');if(node)acts[node.dataset.control]?.()});
  chat.onclick=()=>{chatEnabled=!chatEnabled;paintChat();if(!eligible(index))go(findFrom(index,1)!==index?findFrom(index,1):findFrom(index,-1));else redraw();show.focus({preventScroll:true})};
  picker.addEventListener('change',()=>{scene=picker.value;redraw();show.focus({preventScroll:true})});
- show.addEventListener('fgf-flow-navigate',e=>{if(Number.isInteger(e.detail?.to))go(e.detail.to,true)});
+ show.addEventListener('fgf-flow-navigate',e=>{if(Number.isInteger(e.detail?.to))go(e.detail.to,true,'journey / linked chapter')});
  show.addEventListener('fgf39-next-page',()=>{const dest=findFrom(index,1);if(dest!==index)go(dest)});
  show.addEventListener('fgf-route-back',backRoute);show.addEventListener('fgf-route-restart',resetRoute);
- document.addEventListener('keydown',bindNavigation(acts.next,acts.prev,acts.first,acts.last));
+ const legacyNav=bindNavigation(acts.next,acts.prev,acts.first,acts.last);
+ document.addEventListener('keydown',ev=>{
+  if(ev.defaultPrevented||ev.repeat||ev.isComposing||ev.ctrlKey||ev.altKey||ev.metaKey)return;
+  const t=ev.target;if(t?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable=false]),#fgf-pair-panel:not([hidden]),#fgf-cue-diagnostics:not([hidden]),.fgf-media-overlay'))return;
+  if(t?.isContentEditable)return;
+  const action=({w:'next',s:'prev',a:'first',d:'last'})[String(ev.key).toLowerCase()];
+  if(action){ev.preventDefault();ev.stopPropagation();acts[action]();return}
+  // Arrow keys remain available on focused buttons, without hijacking form controls.
+  if(t?.tagName==='BUTTON'&&['ArrowLeft','ArrowRight'].includes(ev.key))show.focus({preventScroll:true});
+  legacyNav(t?.tagName==='BUTTON'&&['ArrowLeft','ArrowRight'].includes(ev.key)?{key:ev.key,target:show,preventDefault:()=>ev.preventDefault()}:ev);
+ },true);
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sceneHold()&&!e.defaultPrevented){e.preventDefault();e.stopImmediatePropagation();returnMain()}},true);
  document.addEventListener('fullscreenchange',()=>{root.classList.toggle('fullscreen',!!document.fullscreenElement);redraw()});
  // Main stage has no horizontal scrolling; retain native vertical wheel scrolling.
@@ -4218,7 +4381,7 @@ function scriptFlow(text,map){
    sec.kind==='perspective'?'perspective':
    ['partner','sponsor','credits','intro','outro'].includes(sec.kind)?'production':'chapter';
   if(kind==='production'&&!sec.sources.length)continue;
-  const src=refs.filter(r=>(sec.sources||[]).includes(r.id)).slice(0,16);
+  const src=refs.filter(r=>(sec.sources||[]).includes(r.id));
   beats.push({id:'script-'+sec.id,origin:'script',kind,line:sec.line,title:normalize(sec.title),
    sectionId:sec.id,sourceIds:src.map(r=>r.id),questions:counts.questions,answers:counts.answers,
    speakers:counts.speakers,returns:counts.returnCues,
@@ -4317,7 +4480,7 @@ function analyze(map,flow){
  for(const [i,sec] of sections.entries()){
   if(i===0)continue;
   const sourceIds=[...new Set(sec.sources||[])];
-  const sources=refs.filter(r=>sourceIds.includes(r.id)).slice(0,16);
+  const sources=refs.filter(r=>sourceIds.includes(r.id));
   const beat=beats.find(b=>b.sectionId===sec.id);
   let mode=indexKind[sec.kind]|| (beat?.kind==='interview'?'interview':beat?.kind==='qa'?'qa':beat?.kind==='facet'?'facets':beat?.kind==='proof'?'deepdive':beat?.kind==='perspective'?'perspectives':'');
   if(!mode&&sources.length>=3)mode='deepdive';
@@ -5052,10 +5215,9 @@ function renderBundleEditor(){
 function syncApproval(){privateSession.pending=project.pages.filter(p=>!p.approved).length;renderReview()}
 function addBundleSource(value){const p=page(),u=S.url(value.url);if(!u){showDialog('Valid public URL needed','Enter a public HTTP/HTTPS address; private and unsupported URLs are excluded.');return false}
  if([p.url,...bundleForPage(p).map(s=>s.url)].includes(u)){setStatus('Already included in this page’s source bundle.');return false}
- if(bundleForPage(p).length>=15){showDialog('Bundle limit','Each proof page supports 16 sources including its primary source.');return false}
  mutate(()=>{if(!p.url){p.url=u;p.proofTitle=value.title||'Original source';p.sourceNote=value.note||'';p.sourceRole=value.role||'Reference';p.activeSource=0}else{if(!Array.isArray(p.sources))p.sources=[];p.sources.push({title:String(value.title||'Additional evidence').slice(0,180),url:u,role:String(value.role||'Reference').slice(0,40),note:String(value.note||'').slice(0,1000),viewer:value.viewer||'auto'});p.activeSource=p.sources.length}p.approved=false});syncApproval();redraw();setStatus('Source added to the public evidence bundle; review and approve the page before export.');return true
 }
-function bundleSection(sec){const refs=scriptMap?.sources.filter(x=>x.sectionIds?.includes(sec.id)||x.sectionId===sec.id).slice(0,16)||[];if(!refs.length){setStatus('No public references found in this section.');return}
+function bundleSection(sec){const refs=scriptMap?.sources.filter(x=>x.sectionIds?.includes(sec.id)||x.sectionId===sec.id)||[];if(!refs.length){setStatus('No public references found in this section.');return}
  mutate(()=>{const first=refs[0],p=mk(sec.title,refs.length>1?'perspectives':window.FGFSwar.templateFor(sec.kind));p.url=first.url;p.proofTitle=first.title;p.sourceRole='Primary source';p.sourceNote='';p.tag='SOURCE BUNDLE / REVIEW';p.lede='SWAR section identified. Add your own public explanation and annotation for each source.';p.body='Private spoken material and host instructions are not copied into this page.';p.sources=refs.slice(1).map((r,i)=>({title:r.title,url:r.url,role:'Perspective '+(i+2),note:'',viewer:'auto'}));p.approved=false;project.pages.splice(index+1,0,p);index++});syncApproval();redraw();setStatus(`Added ${refs.length} public URL references into a reviewable evidence bundle.`)
 }
 function attachReference(ref,asNew){mutate(()=>{if(asNew){const p=mk(ref.title,ref.template);p.proofTitle=ref.domain;p.url=ref.url;p.tag='RESEARCH SOURCE / DRAFT';p.lede='Add your own public explanation and verify this source before approving.';p.approved=false;project.pages.splice(index+1,0,p);index++}else{page().proofTitle=ref.domain;page().url=ref.url;page().approved=false}});privateSession.pending=project.pages.filter(p=>!p.approved).length;renderReview();redraw();setStatus('Source attached; page requires review before publishing.')}
@@ -5119,7 +5281,7 @@ function openShowFormatPlanner(){
     p.lede={perspectives:'Compare multiple public perspectives. Describe what each source establishes.',interview:'Provide a public introduction to the interview topic and approved guest information.',facets:'Write the public overview for this segment and its separate facets.',deepdive:'Summarize the evidence trail and explain what remains unresolved.',qa:'Publish approved questions, answers, and supporting evidence.',proof:'State the claim being examined and document the available evidence.'}[fmt];
     p.body='Editorial placeholder. Replace with publicly reviewed text. No spoken dialogue, personal notes, story-arc content, PIN metadata or host cues have been copied.';
     p.approved=false;p.status='Draft — source not yet verified';
-    const refs=item.sources.slice(0,16).map(src=>({url:S.url(src.url),domain:String(src.domain||'Original source').slice(0,90)})).filter(src=>!!src.url);
+    const refs=item.sources.map(src=>({url:S.url(src.url),domain:String(src.domain||'Original source').slice(0,90)})).filter(src=>!!src.url);
     if(refs.length){p.url=refs[0].url;p.proofTitle=refs[0].domain;p.sourceRole='Original reference';p.sourceVerification='unreviewed';
       p.sources=refs.slice(1).map(src=>({url:src.url,title:src.domain,role:'Supporting reference',note:'',claim:'',limits:'',verification:'unreviewed',viewer:'auto'}))}
     const blocks=[];const b=(type,title,text='',detail='')=>{const a=newBlock(type);a.title=title;a.text=text;a.detail=detail;blocks.push(a)};
@@ -5149,7 +5311,7 @@ function openOutlineProposals(){
   if(!hasSources&&!structured)continue;
   const key=sec.kind+':'+sec.title.toLowerCase().replace(/[^a-z0-9]+/g,'');
   if(counts.has(key))continue;counts.set(key,true);
-  const references=scriptMap.sources.filter(src=>ids.includes(src.id)).slice(0,16);
+  const references=scriptMap.sources.filter(src=>ids.includes(src.id));
   const reused=references.filter(src=>src.mentions>1).length;
   const strength=hasSources?(structured?'Strong source + heading':'Source supported'):(structured?'Heading only':'Low');
   candidates.push({sec,references,reused,strength});if(candidates.length>=70)break;
@@ -5878,7 +6040,7 @@ function openStoryPlanner(){
   mutate(()=>{let at=index+1;const refs=scriptMap?.sources||[];const created=new Map();selected.forEach((beat,i)=>{
    const plan=window.FGFStory.publicOutline(beat,i+1),p=mk(plan.title,plan.template);
    p.tag=plan.tag;p.lede=plan.lede;p.body=plan.body;p.blocks=storyTemplates(beat);p.approved=false;
-   const related=beat.origin==='script'?refs.filter(r=>(beat.sourceIds||[]).includes(r.id)).slice(0,16):[];
+   const related=beat.origin==='script'?refs.filter(r=>(beat.sourceIds||[]).includes(r.id)):[];
    if(related.length){p.url=related[0].url;p.proofTitle=related[0].domain;p.sourceRole='Original reference';p.sources=related.slice(1).map(r=>({title:r.title,url:r.url,role:'Supporting reference',viewer:'auto',note:'',claim:'',limits:'',verification:'unreviewed'}))}
    project.pages.splice(at++,0,p);created.set(beat.id,p);
   });
@@ -5915,7 +6077,7 @@ function sanitizePaint(paint){const clean={};if(!paint||typeof paint!=='object')
 }return clean}
 function publicBlock(b,depth=0){
  const str=(v,n)=>clipString(v,n);
- return {sizing:S.safeSizing(b.sizing),layoutGroup:/^[A-D]$/.test(b.layoutGroup||'')?b.layoutGroup:'',layoutSubgroup:/^[1-4]$/.test(String(b.layoutSubgroup||''))?String(b.layoutSubgroup):'',layoutColumns:Math.max(1,Math.min(4,Math.round(Number(b.layoutColumns)||1))),layoutSubColumns:Math.max(1,Math.min(4,Math.round(Number(b.layoutSubColumns)||1))),layoutSpan:Math.max(1,Math.min(4,Math.round(Number(b.layoutSpan)||1))),layoutOverflow:['auto','visible','hidden'].includes(b.layoutOverflow)?b.layoutOverflow:'auto',id:str(b.id,50),tabId:str(b.tabId,50),type:composerTypes.includes(b.type)?b.type:'paragraph',title:str(b.title,160),text:str(b.text,24000),detail:str(b.detail,1200),tone:tones.includes(b.tone)?b.tone:'mint',size:sizes.includes(b.size)?b.size:'regular',region:blockRegions.includes(b.region)?b.region:'information',sourceIndex:Math.max(0,Math.min(15,Math.trunc(Number(b.sourceIndex)||0))),page:Math.max(0,Math.min(9999,Math.trunc(Number(b.page)||0))),url:S.url(b.url),fileData:S.localAsset(b.fileData),mediaFilename:str(b.mediaFilename,180),citationFooter:b.citationFooter===true,localFileImported:b.localFileImported===true,align:['left','center','fill','right'].includes(b.align)?b.align:'left',padding:Math.max(0,Math.min(96,Number(b.padding)||12)),imageData:S.imageUrl(b.imageData),color:/^#[0-9a-f]{6}$/i.test(b.color||'')?b.color:'',opacity:Math.max(0,Math.min(100,Number(b.opacity??20)||0)),stylePreset:S.stylePreset(b.stylePreset),paint:sanitizePaint({block:b.paint||{}}).block||{},childColumns:Math.max(1,Math.min(4,Math.round(Number(b.childColumns)||((b.type==='faqcard'||b.type==='cardgrid')?2:1)))),featureSlot:['A','B','C','D','R5','R6','R7','R8','R9','R10','R11','R12'].includes(b.featureSlot)?b.featureSlot:'A',featureRegions:Array.isArray(b.featureRegions)?[...new Set(b.featureRegions.filter(x=>['A','B','C','D','R5','R6','R7','R8','R9','R10','R11','R12'].includes(x)))].slice(0,12):[],featureRatio:S.clampRegion(b.featureRatio,20,80,50),featureExpanded:b.featureExpanded===true,homeParentId:str(b.homeParentId,50),homeParentRegion:str(b.homeParentRegion,40),sponsorSide:b.sponsorSide==='right'?'right':'left',sponsorMediaRatio:[20,33,50,67,100].includes(Number(b.sponsorMediaRatio))?Number(b.sponsorMediaRatio):20,sponsorMediaX:['left','center','right'].includes(b.sponsorMediaX)?b.sponsorMediaX:'center',sponsorMediaY:['top','center','bottom'].includes(b.sponsorMediaY)?b.sponsorMediaY:'center',sponsorMediaFit:b.sponsorMediaFit==='cover'?'cover':'contain',sponsorHeight:Math.max(140,Math.min(620,Number(b.sponsorHeight)||220)),qaSplit:S.clampRegion(b.qaSplit,20,80,50),qaParagraphs:b.qaParagraphs===2?2:1,qaSecondParagraph:str(b.qaSecondParagraph,1200),qaRightMode:['notes','citation','media'].includes(b.qaRightMode)?b.qaRightMode:'notes',journeyCitation:b.journeyCitation===true,videoMode:['auto','grayjay','external'].includes(b.videoMode)?b.videoMode:'auto',featureRegionSettings:S.featureRegionConfigs(b.featureRegionSettings),children:depth<3&&Array.isArray(b.children)?b.children.slice(0,8).map(c=>publicBlock(c,depth+1)):[]};
+ return {sizing:S.safeSizing(b.sizing),layoutGroup:/^[A-D]$/.test(b.layoutGroup||'')?b.layoutGroup:'',layoutSubgroup:/^[1-4]$/.test(String(b.layoutSubgroup||''))?String(b.layoutSubgroup):'',layoutColumns:Math.max(1,Math.min(4,Math.round(Number(b.layoutColumns)||1))),layoutSubColumns:Math.max(1,Math.min(4,Math.round(Number(b.layoutSubColumns)||1))),layoutSpan:Math.max(1,Math.min(4,Math.round(Number(b.layoutSpan)||1))),layoutOverflow:['auto','visible','hidden'].includes(b.layoutOverflow)?b.layoutOverflow:'auto',id:str(b.id,50),tabId:str(b.tabId,50),type:composerTypes.includes(b.type)?b.type:'paragraph',title:str(b.title,160),text:str(b.text,24000),detail:str(b.detail,1200),tone:tones.includes(b.tone)?b.tone:'mint',size:sizes.includes(b.size)?b.size:'regular',region:blockRegions.includes(b.region)?b.region:'information',sourceIndex:Math.max(0,Math.min(Number.MAX_SAFE_INTEGER,Math.trunc(Number(b.sourceIndex)||0))),page:Math.max(0,Math.min(9999,Math.trunc(Number(b.page)||0))),url:S.url(b.url),fileData:S.localAsset(b.fileData),mediaFilename:str(b.mediaFilename,180),citationFooter:b.citationFooter===true,localFileImported:b.localFileImported===true,align:['left','center','fill','right'].includes(b.align)?b.align:'left',padding:Math.max(0,Math.min(96,Number(b.padding)||12)),imageData:S.imageUrl(b.imageData),color:/^#[0-9a-f]{6}$/i.test(b.color||'')?b.color:'',opacity:Math.max(0,Math.min(100,Number(b.opacity??20)||0)),stylePreset:S.stylePreset(b.stylePreset),paint:sanitizePaint({block:b.paint||{}}).block||{},childColumns:Math.max(1,Math.min(4,Math.round(Number(b.childColumns)||((b.type==='faqcard'||b.type==='cardgrid')?2:1)))),featureSlot:['A','B','C','D','R5','R6','R7','R8','R9','R10','R11','R12'].includes(b.featureSlot)?b.featureSlot:'A',featureRegions:Array.isArray(b.featureRegions)?[...new Set(b.featureRegions.filter(x=>['A','B','C','D','R5','R6','R7','R8','R9','R10','R11','R12'].includes(x)))].slice(0,12):[],featureRatio:S.clampRegion(b.featureRatio,20,80,50),featureExpanded:b.featureExpanded===true,homeParentId:str(b.homeParentId,50),homeParentRegion:str(b.homeParentRegion,40),sponsorSide:b.sponsorSide==='right'?'right':'left',sponsorMediaRatio:[20,33,50,67,100].includes(Number(b.sponsorMediaRatio))?Number(b.sponsorMediaRatio):20,sponsorMediaX:['left','center','right'].includes(b.sponsorMediaX)?b.sponsorMediaX:'center',sponsorMediaY:['top','center','bottom'].includes(b.sponsorMediaY)?b.sponsorMediaY:'center',sponsorMediaFit:b.sponsorMediaFit==='cover'?'cover':'contain',sponsorHeight:Math.max(140,Math.min(620,Number(b.sponsorHeight)||220)),qaSplit:S.clampRegion(b.qaSplit,20,80,50),qaParagraphs:b.qaParagraphs===2?2:1,qaSecondParagraph:str(b.qaSecondParagraph,1200),qaRightMode:['notes','citation','media'].includes(b.qaRightMode)?b.qaRightMode:'notes',journeyCitation:b.journeyCitation===true,videoMode:['auto','grayjay','external'].includes(b.videoMode)?b.videoMode:'auto',featureRegionSettings:S.featureRegionConfigs(b.featureRegionSettings),children:depth<3&&Array.isArray(b.children)?b.children.slice(0,8).map(c=>publicBlock(c,depth+1)):[]};
 }
 /* Alpha.23: shared, export-safe Theme Forge controls. */
 function ensureShowTheme(){project.theme=S.safeTheme(project.theme);return project.theme}
@@ -6370,7 +6532,7 @@ function fgf36EditorControls(){ if(fgf36EditorRendering)return;fgf36EditorRender
   const mainStatus=document.createElement('p');mainStatus.className='fgf37-media-status';mainStatus.textContent=(p.sourceLocalData||p.sourceLocalText)?'Selected: '+(p.proofTitle||'Local document'):'No local primary document selected';host.append(mainStatus);
   if(p.sourceLocalData||p.sourceLocalText)button('Remove primary local file',()=>fgf37ClearSource(0));
   if(p.sources?.length){wrap('Display active document / source',select(S.sourceItems(p).map((x,i)=>[String(i),(i+1)+'. '+x.title]),String(p.activeSource||0),v=>write(()=>p.activeSource=Number(v))));}
-  if((p.sources||[]).length<15){button('+ Add separate evidence document',()=>{write(()=>{p.sources||=[];p.sources.push({title:'New local document',sourceType:'document',sourceDisplay:'preview',url:'',localData:'',localText:'',role:'Reference',viewer:'auto'});p.activeSource=p.sources.length;});});}
+  {button('+ Add separate evidence document',()=>{write(()=>{p.sources||=[];p.sources.push({title:'New local document',sourceType:'document',sourceDisplay:'preview',url:'',localData:'',localText:'',role:'Reference',viewer:'auto'});p.activeSource=p.sources.length;});});}
   if((p.sources||[]).length)host.append(fgf37MediaPicker('Attach / replace the active document',async f=>fgf37UploadSourceByIndex(Number(p.activeSource||0),f)));
   wrap('Document Page Information · summary (Markdown allowed)',textInput(p.lede,v=>write(()=>p.lede=v.slice(0,4000)),true));
   wrap('Document Page Information · further details (Markdown allowed)',textInput(p.body,v=>write(()=>p.body=v.slice(0,5000)),true));
@@ -6776,33 +6938,51 @@ function studioFileName(input,ext){
  const name=String(input||'').split(/[\\/]/).pop().trim();
  return name.length<=180&&!/[\x00-\x1f]/.test(name)&&name.toLowerCase().endsWith('.'+ext)&&name.length>ext.length+1?name:'';
 }
+function studioCardMetadata(cards){
+ const seen=new Set(),out=[];
+ for(const c of Array.isArray(cards)?cards:[]){
+  if(!c||c.id===undefined||c.id===null)continue;
+  const id=String(c.id);if(!id||seen.has(id))continue;seen.add(id);
+  out.push({id,label:clipString(c.label||id,120),group:clipString(c.group||'',40),deck_border_type:clipString(c.deck_border_type||'',40),type:clipString(c.type||'',40)});
+ }
+ return out;
+}
+function studioReadCollection(raw){
+ if(raw?.buttstore_format!=='3DCP-BUTTSTORE'||!Array.isArray(raw?.body?.cards))return null;
+ return studioCardMetadata(raw.body.cards);
+}
 function safeStudioCues(raw){
  const s=raw&&typeof raw==='object'?raw:{};
- const stores=(Array.isArray(s.stores)?s.stores:[]).slice(0,24).map(item=>({
+ const stores=(Array.isArray(s.stores)?s.stores:[]).map(item=>({
    file:studioFileName(item?.file,'buttstore'),
-   cards:(Array.isArray(item?.cards)?item.cards:[]).slice(0,250).map(c=>({id:clipString(c?.id,120),label:clipString(c?.label,120),group:clipString(c?.group,40)})).filter(c=>c.id)
+   cards:studioCardMetadata(item?.cards)
  })).filter(x=>x.file);
  const boards=[...new Set((Array.isArray(s.boards)?s.boards:[]).map(x=>studioFileName(x,'sboard')).filter(Boolean))].slice(0,64);
  const pages=new Set((project.pages||[]).map(p=>p.id));
- const entries=(Array.isArray(s.entries)?s.entries:[]).slice(0,1200).map(item=>{
+ const entries=(Array.isArray(s.entries)?s.entries:[]).map(item=>{
   const pageId=clipString(item?.pageId,64);
   if(!pages.has(pageId))return null;
   const scope=['page','source','block'].includes(item?.scope)?item.scope:'page';
   const ref=scope==='page'?'':clipString(item?.ref,80);
-  if(scope==='source'&&!/^\d{1,2}$/.test(ref))return null;
+  if(scope==='source'&&!(ref==='*'&&item?.automated===true)&&(!/^\d+$/.test(ref)||!Number.isSafeInteger(Number(ref))))return null;
+  if(ref==='*'&&item?.automated!==true)return null;
   if(scope==='block'&&!ref)return null;
   const card=item?.card&&typeof item.card==='object'?{
-    collection:studioFileName(item.card.collection,'buttstore'),id:clipString(item.card.id,120)
+    collection:studioFileName(item.card.collection,'buttstore'),id:String(item.card.id??'')
   }:null;
-  const matched=card&&stores.some(lib=>lib.file===card.collection&&lib.cards.some(c=>c.id===card.id));
+  const matched=card&&card.collection&&card.id; // keep existing cue IDs even if the local catalog is temporarily incomplete
   const board=studioFileName(item?.board,'sboard');
   const display=['qr-data','full-data'].includes(item?.display)?item.display:'keep';
   // Legacy alpha.40 cues: page=load, block=highlight, source=change.
   // Each target may have one independent assignment per trigger.
   const trigger=['load','highlight','change'].includes(item?.trigger)?item.trigger:(scope==='page'?'load':scope==='source'?'change':'highlight');
-  return {pageId,scope,ref,trigger,card:matched?card:null,board:boards.includes(board)?board:'',display,memo:clipString(item?.memo||'',180)};
+  return {pageId,scope,ref,trigger,automated:item?.automated===true,card:matched?card:null,board:boards.includes(board)?board:'',display,memo:clipString(item?.memo||'',180)};
  }).filter(Boolean);
- return {schema:'FGF/studio-cues/1',enabled:typeof s.enabled==='boolean'?s.enabled:!!(stores.length||boards.length),stores,boards,entries};
+ const autoPages=(Array.isArray(s.autoPages)?s.autoPages:[]).filter(x=>pages.has(x?.pageId)).map(x=>{
+  const legacy=x.entire===undefined;const load=x.load===true,highlight=legacy?(x.pageHighlight??x.highlight??false)||(x.blockHighlight??x.highlight??false)||(x.sourceHighlight??x.highlight??false):x.highlight===true,change=legacy?x.sourceChange===true:x.change===true;
+  const entire=x.entire===true||(load&&highlight&&change);return {pageId:x.pageId,entire,load:entire||load,highlight:entire||highlight,change:entire||change};
+ }).filter(x=>x.load||x.highlight||x.change);
+ return {schema:'FGF/studio-cues/1',autoPages,enabled:typeof s.enabled==='boolean'?s.enabled:!!(stores.length||boards.length),stores,boards,entries};
 }
 function studioCueEditor(){
  project.studioCues=safeStudioCues(project.studioCues);
@@ -6810,32 +6990,52 @@ function studioCueEditor(){
  const overlay=document.createElement('section');overlay.id='fgf-studio-cue-editor';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Studio cue mapping');
  overlay.style.cssText='position:fixed;inset:0;z-index:60000;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:12px';
  const panel=document.createElement('div');panel.style.cssText='background:#101e1c;color:#ebfff3;border:1px solid #579e7c;border-radius:12px;padding:18px;width:min(1050px,98vw);max-height:93vh;overflow-y:auto;box-shadow:0 18px 64px #000';
- const title=document.createElement('h2');title.textContent='Studio Cue Map · FGF → DMS';title.style.margin='0 0 10px';
- const help=document.createElement('p');help.textContent='Map Page / Section / Source to Load, Highlight or Change. Select a page to see only its cue inventory. DMS still needs the matching collection/board and a successful pairing. Only IDs and filenames enter the .fgf.';help.style.color='#b1cabe';
- const enabled=make('input','');enabled.type='checkbox';enabled.checked=cues.enabled;const enableRow=make('label',' Enable automatic studio cues in exported broadcaster');enableRow.prepend(enabled);enableRow.style.display='block';
+ const title=document.createElement('h2');title.textContent='Studio Cues · Manual + Automated · FGF → DMS';title.style.margin='0 0 10px';
+ const help=document.createElement('p');help.textContent='Choose a page. Entire Page turns on Load, Highlight and Change. Or enable any combination. Base Card (0) is found automatically. Individual saved cards override only the clashing action. DMS pairing and registered cards are required.';help.style.color='#b1cabe';
+ const enabled=make('input','');enabled.type='checkbox';enabled.checked=cues.enabled;const enableRow=make('label',' Enable Studio Cue delivery in private Show HTML (manual + automated)');enableRow.prepend(enabled);enableRow.style.display='block';
  enabled.onchange=()=>{mutate(()=>{project.studioCues.enabled=enabled.checked});cues=project.studioCues;showMsg(enabled.checked?'Auto Cues enabled for exported broadcaster':'Auto Cues disabled')};
  const imports=document.createElement('div');imports.style.cssText='display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:12px 0';
  const storeInput=make('input','');storeInput.type='file';storeInput.accept='.buttstore';storeInput.id='studio-import-buttstore';
- const storeRow=make('label','Import .buttstore ');storeRow.append(storeInput);
+ const storeRow=make('label','Import .buttstore directly ');storeRow.append(storeInput);
  const boardInput=make('input','');boardInput.type='file';boardInput.accept='.sboard';boardInput.id='studio-import-sboard';
  const boardRow=make('label','Import .sboard ');boardRow.append(boardInput);imports.append(storeRow,boardRow);
  const catalog=make('div','');catalog.style.cssText='font-size:12px;color:#a2dbbc;margin:4px 0 12px';
  const line=make('hr','');line.style.border='1px solid #294b3e';
  const fields=make('div','');fields.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:12px 0';
  const pageSel=makeSelect('Page',fields,'studio-cue-page');
- const scopeSel=makeSelect('Cue level',fields,'studio-cue-scope');
- const refSel=makeSelect('Section / source',fields,'studio-cue-ref');
- const triggerSel=makeSelect('Trigger',fields,'studio-cue-trigger');
+ 
  const chatToggle=make('input','');chatToggle.type='checkbox';chatToggle.id='studio-chat-thanks-page';const chatRow=make('label','👤▤ Chat Thank You page (skip unless broadcaster toggle ON)');chatRow.style.cssText='display:flex;align-items:center;gap:8px;font-size:13px;grid-column:1/-1';chatRow.prepend(chatToggle);fields.append(chatRow);
  const insertChat=make('button','+ Chat Thank You page');insertChat.type='button';insertChat.title='Insert an optional Thank You page immediately before Ending Talk when present';fields.append(insertChat);
- const cardSel=makeSelect('Deck Card',fields,'studio-cue-card');
+ const autoRow=make('div','');autoRow.style.cssText='grid-column:1/-1;display:grid;gap:8px;padding:10px;border:1px solid #649a79;border-radius:8px;background:#17362a';fields.append(autoRow);
+ const autoHeading=make('strong','Automated Cues');autoHeading.style.color='#c0ffd3';autoRow.append(autoHeading);
+ function toggle(label,root,id){const cb=make('input','');cb.type='checkbox';cb.id=id;const row=make('label',' '+label);row.prepend(cb);root.append(row);return cb}
+ const pageAuto=toggle('Entire Page',autoRow,'studio-auto-page');
+ const loadAuto=toggle('On Load',autoRow,'studio-auto-load');
+ const highlightAuto=toggle('On Highlight',autoRow,'studio-auto-highlight');
+ const changeAuto=toggle('On Change',autoRow,'studio-auto-change');
+ const defaultsSummary=make('small','');defaultsSummary.id='studio-auto-summary';defaultsSummary.style.cssText='white-space:pre-wrap;color:#c8f9d8';autoRow.append(defaultsSummary);
+ const individualHeading=make('strong','Individual cue assignments');individualHeading.style.cssText='grid-column:1/-1;color:#c0ffd3;border-top:1px solid #649a79;padding-top:10px';fields.append(individualHeading);
+ const scopeSel=makeSelect('Cue target',fields,'studio-cue-scope');
+ const refSel=makeSelect('Section / Source',fields,'studio-cue-ref');
+ const triggerSel=makeSelect('Trigger',fields,'studio-cue-trigger');
+ const cardSel=makeSelect('Deck Card action',fields,'studio-cue-card');
+ const modeNote=make('small','');modeNote.id='studio-cue-mode-note';modeNote.style.cssText='grid-column:1/-1;color:#bde4ca';fields.append(modeNote);
+ function autoEnabled(){return loadAuto.checked||highlightAuto.checked||changeAuto.checked}
+ function syncMode(){modeNote.textContent=cardSel.value==='@auto'?'Automated: injects the selected target into the automatically identified Base Card or special card.':'A saved card overrides only the matching event. No manual action leaves inherited automation active.';}
+ function syncPageAutomation(){const a=(cues.autoPages||[]).find(x=>x.pageId===pageSel.value);loadAuto.checked=!!a?.load;highlightAuto.checked=!!a?.highlight;changeAuto.checked=!!a?.change;pageAuto.checked=loadAuto.checked&&highlightAuto.checked&&changeAuto.checked;
+  const pg=project.pages.find(p=>p.id===pageSel.value);const target=window.FGF493ResolveCard(cues,pg||{},{});
+  defaultsSummary.textContent='Entire Page enables all three. Manual cards override only a matching action. '+(target?'Automatic card: '+target.label:'Import your episode .buttstore to identify Base Card (0).');
+ }
+ function savePageAutomation(activating){mutate(()=>{const c=project.studioCues;c.autoPages=(c.autoPages||[]).filter(x=>x.pageId!==pageSel.value);if(autoEnabled()){c.autoPages.push({pageId:pageSel.value,entire:loadAuto.checked&&highlightAuto.checked&&changeAuto.checked,load:loadAuto.checked,highlight:highlightAuto.checked,change:changeAuto.checked});c.enabled=true}});cues=project.studioCues;enabled.checked=cues.enabled;syncPageAutomation();if(activating){cardSel.value='@auto';}syncMode();showMsg('Automated cue settings saved. '+(activating?'Automated injection selected for the individual cue draft. ':'Individual cue selections unchanged. ')+'Save .fgf to retain.');}
+ pageAuto.onchange=()=>{const activating=pageAuto.checked;loadAuto.checked=highlightAuto.checked=changeAuto.checked=activating;savePageAutomation(activating)};
+ for(const el of [loadAuto,highlightAuto,changeAuto])el.onchange=()=>savePageAutomation(el.checked);
  const boardSel=makeSelect('Sticker / Pinboard',fields,'studio-cue-board');
  const displaySel=makeSelect('Deck Card Display',fields,'studio-cue-display');
  const cueInventory=make('section','');cueInventory.id='fgf41-page-cue-inventory';cueInventory.style.cssText='border:1px solid #456f58;border-radius:9px;padding:11px;margin:12px 0;background:#122b21';
  const invTitle=make('div','Per-page automation · up to 3 visible rows, scroll for more');invTitle.style.cssText='font-weight:700;margin-bottom:7px;color:#bdffd5';
  const invRows=make('div','');invRows.id='fgf41-cue-rows';invRows.style.cssText='max-height:172px;overflow-y:auto;display:grid;gap:5px;overscroll-behavior:contain';
  const invActions=make('div','');invActions.style.cssText='display:flex;flex-wrap:wrap;gap:7px;margin-top:8px';
- const addCue=make('button','+ Add / Update Cue');addCue.id='fgf41-add-cue';
+ const addCue=make('button','+ Save individual cue (selected target / trigger)');addCue.id='fgf41-add-cue';
  const newRowBtn=make('button','+ New inventory row');newRowBtn.id='fgf42-new-row';
  const duplicateCue=make('button','Duplicate to next available trigger');
  invActions.append(newRowBtn,addCue,duplicateCue);cueInventory.append(invTitle,invRows,invActions);
@@ -6868,16 +7068,20 @@ function studioCueEditor(){
    const info=await response.json();availableStores=Array.isArray(info.stores)?info.stores:[];
    options(defaultSelect,availableStores.map(x=>[x.file,x.file+' · '+x.cards.length+' cards']),availableStores[0]?.file||'');
    defaultImport.disabled=!availableStores.length;
-   defaultStatus.textContent=availableStores.length?`Found ${availableStores.length} collection(s) in SBC user_data. Select one and import it into this episode.`:'No .buttstore files found in the default folder. Use the manual file picker.';
+   defaultStatus.textContent=(availableStores.length?`Found ${availableStores.length} collection(s) in SBC user_data. Select one and check its card count before importing.`:'No readable .buttstore files found in the default folder. Use the manual file picker.')+(info.skipped?.length?' '+info.skipped.length+' collection(s) could not be read: '+info.skipped.map(x=>x.file+' ('+x.reason+')').join(', '):'');
   }catch(err){defaultStatus.textContent='Default-folder lookup unavailable. Use ./run_fgf.sh or the manual file picker.'}
  }
- function importCatalogStore(name,cards){
-  const file=studioFileName(name,'buttstore');const filtered=(Array.isArray(cards)?cards:[]).slice(0,250).filter(c=>c&&c.id).map(c=>({id:clipString(c.id,120),label:clipString(c.label||c.id,120),group:clipString(c.group||'',40)}));
+ function importCatalogStore(name,cards,fromHelper=false){
+  const file=studioFileName(name,'buttstore');const filtered=studioCardMetadata(cards);
   if(!file||!filtered.length)return showMsg('No usable cards in the selected .buttstore');
-  mutate(()=>{project.studioCues.stores=project.studioCues.stores.filter(x=>x.file!==file);project.studioCues.stores.push({file,cards:filtered});project.studioCues.enabled=true});
-  enabled.checked=true;reloadCatalog();reloadAssignment();showMsg('Imported '+filtered.length+' cards from '+file+'. Auto Cues enabled. Only card IDs and filename saved in the .fgf project.');
+  const prior=project.studioCues.stores.find(x=>x.file===file)?.cards||[];
+  const previousIds=new Set(filtered.map(c=>c.id));
+  const retained=fromHelper?prior.filter(c=>!previousIds.has(c.id)):[];
+  const merged=[...filtered.map(c=>{const old=prior.find(x=>x.id===c.id);return fromHelper&&old?{...c,deck_border_type:c.deck_border_type||old.deck_border_type,type:c.type||old.type}:c}),...retained];
+  mutate(()=>{project.studioCues.stores=project.studioCues.stores.filter(x=>x.file!==file);project.studioCues.stores.push({file,cards:merged});project.studioCues.enabled=true});
+  enabled.checked=true;reloadCatalog();reloadAssignment();showMsg('Imported '+filtered.length+' unique cards from '+file+'. '+(retained.length?'Retained '+retained.length+' previously known cards. ':'')+(fromHelper?'If this count is smaller than your deck, use Import .buttstore directly (the local helper may return a partial catalog). ':'')+'Auto Cues enabled. Only card IDs, labels, groups and filenames are stored.');
  }
- defaultImport.onclick=()=>{const selected=availableStores.find(x=>x.file===defaultSelect.value);if(selected)importCatalogStore(selected.file,selected.cards)};
+ defaultImport.onclick=()=>{const selected=availableStores.find(x=>x.file===defaultSelect.value);if(selected)importCatalogStore(selected.file,selected.cards,true)};
  refreshLocal.onclick=discoverLocal;
  discoverLocal();
 
@@ -6889,7 +7093,7 @@ function studioCueEditor(){
  const CUE_GROUPS=['title','opener','curtain cue','special','uni','fan','obs','partner','sponsor','catch up deets initial','normal','chat thank you','ending talk','ending','ending sponsor','after talk','thank you','last card','go away segment','credits'];
  function inferredGroup(card){
   const label=String(card.label||'').toLowerCase().replace(/[_-]+/g,' ');
-  const explicit=String(card.group||'').toLowerCase();if(CUE_GROUPS.includes(explicit))return explicit;
+  const explicit=String(card.deck_border_type||card.group||'').toLowerCase();if(explicit==='deets')return 'catch up deets initial';if(CUE_GROUPS.includes(explicit))return explicit;
   if(/chat.*thank|thank.*chat/.test(label))return 'chat thank you';
   if(/ending.*sponsor|sponsor.*ending/.test(label))return 'ending sponsor';
   if(/ending.*talk|last.*talk|end.*talk/.test(label))return 'ending talk';
@@ -6911,32 +7115,49 @@ function studioCueEditor(){
   if(/\bending\b|\bend\b/.test(label))return 'ending';
   return 'normal';
  }
- function orderedCards(){return cues.stores.flatMap((store,storeIndex)=>store.cards.map((card,index)=>({store,storeIndex,card,index,group:inferredGroup(card)}))).sort((a,b)=>CUE_GROUPS.indexOf(a.group)-CUE_GROUPS.indexOf(b.group)||a.storeIndex-b.storeIndex||a.index-b.index)}
- function reloadCatalog(){cues=project.studioCues;catalog.textContent=`Collections: ${cues.stores.map(x=>x.file+' ('+x.cards.length+' cards)').join(', ')||'none'}  |  Boards: ${cues.boards.join(', ')||'none'}  |  Mappings: ${cues.entries.length}`;
-  options(cardSel,[['','— Do not change Deck Card —'],...orderedCards().map(({store,card,group})=>[JSON.stringify([store.file,card.id]),'['+group+'] '+store.file+' • '+card.label])],'');
-  options(boardSel,[['','— Do not change pinboard —'],...cues.boards.map(file=>[file,file])],'');
-  options(displaySel,[['keep','Keep current global display mode'],['full-data','FULL-DATA'],['qr-data','QR-DATA']],'keep');
-  listing.textContent='Cue order when events overlap: PAGE, SECTION, SOURCE. Within each level: top-to-bottom and left-to-right. Source On Change changes the card before opening the source tab.';
-  renderPageInventory();
+ function orderedCards(){
+  const items=cues.stores.flatMap((store,storeIndex)=>store.cards.map((card,index)=>({store,storeIndex,card,index,group:inferredGroup(card)})));
+  const known=new Set(items.map(x=>JSON.stringify([x.store.file,x.card.id])));
+  for(const entry of cues.entries){const c=entry.card;if(!c?.id||!c.collection)continue;const key=JSON.stringify([c.collection,c.id]);if(known.has(key))continue;known.add(key);items.push({store:{file:c.collection},card:{id:c.id,label:c.id+' (not in current catalog)'},group:'normal',storeIndex:cues.stores.length,index:items.length});}
+  return items.sort((a,b)=>CUE_GROUPS.indexOf(a.group)-CUE_GROUPS.indexOf(b.group)||a.storeIndex-b.storeIndex||a.index-b.index);
+ }
+ // alpha.49.4: refreshing inventory is not a target selection. Keep the draft
+ // values (by stable option value, never by selectedIndex). A removed orphan
+ // card remains available in the current draft until the next explicit selection.
+ function refreshCueOptions(sel,values,fallback){
+  const had=sel.selectedIndex>=0, chosen=had?sel.value:fallback;
+  const oldLabel=had?sel.options[sel.selectedIndex].textContent:'';
+  if(had&&!values.some(x=>x[0]===chosen))values=[...values,[chosen,oldLabel||chosen]];
+  const unchanged=sel.options.length===values.length&&values.every(([v,t],i)=>sel.options[i].value===v&&sel.options[i].textContent===t);
+  if(!unchanged)options(sel,values,chosen);
+ }
+ function reloadCatalog(preserveInventoryDrafts=false){cues=project.studioCues;catalog.textContent=`Collections: ${cues.stores.map(x=>x.file+' ('+x.cards.length+' cards)').join(', ')||'none'}  |  Boards: ${cues.boards.join(', ')||'none'}  |  Mappings: ${cues.entries.length}`;
+  refreshCueOptions(cardSel,cueCards(),'');syncPageAutomation();
+  refreshCueOptions(boardSel,[['','— Do not change pinboard —'],...cues.boards.map(file=>[file,file])],'');
+  refreshCueOptions(displaySel,[['keep','Keep current global display mode'],['full-data','FULL-DATA'],['qr-data','QR-DATA']],'keep');syncMode();
+  listing.textContent='Load = enter page. Highlight = click page, section or source. Change = move to a different page, section or source (or open a source). Simultaneous actions resolve once; a manual card wins only for that interaction. On Click in Section / Source matches any clicked item of that scope.';
+  renderPageInventory(preserveInventoryDrafts);
  }
  let cueClipboard=null,notesClipboard='',cueDraftOpen=false,activeRowKey='';
  function cueKey(c){return [c.pageId,c.scope,c.ref,c.trigger].join('::')}
  function actionSelect(values,value,id){const sel=document.createElement('select');if(id)sel.id=id;sel.style.cssText='min-width:100px;max-width:100%;width:100%;background:#172a22;color:#effff3;border:1px solid #50765f;border-radius:5px;padding:6px';for(const [v,t] of values){const o=document.createElement('option');o.value=v;o.textContent=t;sel.append(o)}sel.value=value;return sel}
  function labeledInput(label,node){const l=document.createElement('label');l.style.cssText='display:flex;flex-direction:column;gap:4px;font-size:12px;color:#bde4ca;min-width:0';l.append(document.createTextNode(label),node);return l}
- function cueSources(pg,kind){if(kind==='page')return [['','Entire page']];if(kind==='source')return [['0','Primary source'],...(pg.sources||[]).map((v,i)=>[String(i+1),'Source '+(i+2)+': '+(v.title||v.url||'Untitled')])];const refs=[];const walk=(blocks,prefix='',depth=0)=>{if(depth>3)return;(blocks||[]).forEach((b,i)=>{if(!b)return;const name=(b.title||b.type||'Block');refs.push([String(b.id||i),prefix+'Section '+(i+1)+': '+name]);walk(b.children,prefix+name+' / ',depth+1)})};walk(pg.blocks||[]);return refs}
+ function cueSources(pg,kind){if(kind==='page')return [['','Entire page']];if(kind==='source')return [['*','On Click (any source)'],['0','Primary source'],...(pg.sources||[]).map((v,i)=>[String(i+1),'Source '+(i+2)+': '+(v.title||v.url||'Untitled')])];const refs=[];const walk=(blocks,prefix='',depth=0)=>{if(depth>3)return;(blocks||[]).forEach((b,i)=>{if(!b)return;const name=(b.title||b.type||'Block');refs.push([String(b.id||i),prefix+'Section '+(i+1)+': '+name]);walk(b.children,prefix+name+' / ',depth+1)})};walk(pg.blocks||[]);return [['*','On Click (any section)'],...refs]}
  function activeCuePage(){return project.pages.find(p=>p.id===pageSel.value)||project.pages[0]}
- function cueCards(){return [['','Do not change card'],...orderedCards().map(({store,card,group})=>[JSON.stringify([store.file,card.id]),'['+group+'] '+card.label+' ('+store.file+')'])]}
+ function cueCards(){return [['','No manual card action'],['@auto','Automated Cue · inject data'],...orderedCards().map(({store,card,group})=>[JSON.stringify([store.file,card.id]),'['+group+'] '+card.label+' ('+store.file+')'])]}
  function cueBoards(){return [['','Do not change board'],...cues.boards.map(file=>[file,file])]}
- function decodeCard(raw){if(!raw)return null;try{const [collection,id]=JSON.parse(raw);return {collection,id}}catch{return null}}
+ function decodeCard(raw){if(!raw||raw==='@auto')return null;try{const [collection,id]=JSON.parse(raw);return {collection,id}}catch{return null}}
  function commitCue(next,previousKey){
   if(next.scope!=='page'&&!next.ref){showMsg('Choose a source or section first.');return false}
-  if(!next.card&&!next.board&&next.display==='keep'){showMsg('Choose a Deck Card, Pinboard, or Display mode. Empty cues are not saved.');return false}
+  if(next.ref==='*'&&next.trigger==='load'){showMsg('On Click uses Highlight or Change, not Load.');return false}
+  if(next.ref==='*'&&!next.automated){showMsg('On Click is an automated target. Select Automated Cue or a specific section/source.');return false}
+  if(!next.automated&&!next.card&&!next.board&&next.display==='keep'){showMsg('Choose a Deck Card, Pinboard, or Display mode. Empty cues are not saved.');return false}
   const key=cueKey(next);const hasConflict=cues.entries.some(e=>cueKey(e)===key&&cueKey(e)!==previousKey);
   if(hasConflict){showMsg('This target already uses that trigger. Choose another trigger rather than overwriting a different cue.');return false}
   mutate(()=>{const list=project.studioCues.entries;project.studioCues.entries=list.filter(e=>cueKey(e)!==previousKey);project.studioCues.entries.push(next);project.studioCues.enabled=true});
   cues=project.studioCues;enabled.checked=true;activeRowKey=key;cueDraftOpen=false;reloadCatalog();showMsg('Cue row saved. Save your .fgf to retain it.');return true
  }
- function removeCue(c){mutate(()=>{project.studioCues.entries=project.studioCues.entries.filter(e=>cueKey(e)!==cueKey(c))});cues=project.studioCues;activeRowKey='';reloadCatalog();showMsg('Cue removed. Undo can restore it.')}
+ function removeCue(c){mutate(()=>{project.studioCues.entries=project.studioCues.entries.filter(e=>cueKey(e)!==cueKey(c))});cues=project.studioCues;activeRowKey='';reloadCatalog(true);showMsg('Cue removed. Individual cue selections unchanged. Undo can restore it.')}
  function menuFor(row,items,ev){
   ev?.preventDefault?.();overlay.querySelectorAll('.fgf42-action-menu').forEach(n=>n.remove());
   const menu=document.createElement('div');menu.className='fgf42-action-menu';menu.style.cssText='position:fixed;z-index:60020;max-height:65vh;overflow-y:auto;background:#10291f;border:1px solid #7ec89a;border-radius:9px;padding:6px;box-shadow:0 8px 25px #000b;display:grid;gap:3px;min-width:170px';
@@ -6958,39 +7179,43 @@ function studioCueEditor(){
  }
  function beginDraft(){cueDraftOpen=true;renderPageInventory();const d=document.getElementById('fgf42-draft');d?.scrollIntoView({block:'nearest',behavior:'smooth'})}
  newRowBtn.onclick=beginDraft;
- function renderDraft(pg){const box=make('div','');box.id='fgf42-draft';box.style.cssText='background:#1c402c;border:1px dashed #95c8a4;padding:10px;border-radius:8px;display:grid;gap:8px';
+ function renderDraft(pg){const box=make('div','');box.id='fgf42-draft';box.dataset.cueEditorKey='draft:'+pg.id;box.style.cssText='background:#1c402c;border:1px dashed #95c8a4;padding:10px;border-radius:8px;display:grid;gap:8px';
   const heading=make('strong','New cue · unsaved');heading.style.color='#c0ffd3';
   const region=make('div','');region.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px';
   const sc=actionSelect([['page','Page'],['block','Section'],['source','Source']],'page','fgf42-draft-scope');
   const rf=actionSelect(cueSources(pg,'page'),'','fgf42-draft-ref');
   sc.onchange=()=>{const vals=cueSources(pg,sc.value);rf.replaceChildren(...vals.map(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;return o}))};
   const tr=actionSelect([['load','On Load'],['highlight','On Highlight'],['change','On Change']],'load','fgf42-draft-trigger');
-  const ca=actionSelect(cueCards(),'','fgf42-draft-card');const bo=actionSelect(cueBoards(),'','fgf42-draft-board');const di=actionSelect([['keep','Keep display'],['full-data','FULL-DATA'],['qr-data','QR-DATA']],'keep','fgf42-draft-display');
+  const ca=actionSelect(cueCards(),'','fgf42-draft-card');rf.addEventListener('change',()=>{if(rf.value==='*'){ca.value='@auto';if(tr.value==='load')tr.value='highlight'}});sc.addEventListener('change',()=>{if(rf.value==='*'){ca.value='@auto';if(tr.value==='load')tr.value='highlight'}});const bo=actionSelect(cueBoards(),'','fgf42-draft-board');const di=actionSelect([['keep','Keep display'],['full-data','FULL-DATA'],['qr-data','QR-DATA']],'keep','fgf42-draft-display');
   const memo=document.createElement('input');memo.type='text';memo.maxLength=180;memo.placeholder='Optional cue note (private)';memo.id='fgf42-draft-note';memo.style.cssText='width:100%;background:#10231a;color:white;border:1px solid #52745f;border-radius:5px;padding:7px;box-sizing:border-box';
-  for(const [label,input] of [['Target',sc],['Section / source',rf],['Trigger',tr],['Deck Card',ca],['Pinboard',bo],['Display',di]])region.append(labeledInput(label,input));
+  for(const [label,input] of [['Target',sc],['Section / source',rf],['Trigger',tr],['Deck Card action',ca],['Pinboard',bo],['Display',di]])region.append(labeledInput(label,input));
   const buttons=make('div','');buttons.style.cssText='display:flex;flex-wrap:wrap;gap:8px';const commit=make('button','Save new cue row'),cancel=make('button','Cancel');
-  commit.onclick=()=>{const entry={pageId:pg.id,scope:sc.value,ref:sc.value==='page'?'':rf.value,trigger:tr.value,card:decodeCard(ca.value),board:bo.value,display:di.value,memo:memo.value};commitCue(entry,'__new__')};cancel.onclick=()=>{cueDraftOpen=false;renderPageInventory()};buttons.append(commit,cancel);box.append(heading,region,labeledInput('Cue note (editor only; never sent to DMS)',memo),buttons);return box
+  commit.onclick=()=>{const entry={pageId:pg.id,scope:sc.value,ref:sc.value==='page'?'':rf.value,trigger:tr.value,automated:ca.value==='@auto',card:decodeCard(ca.value),board:bo.value,display:di.value,memo:memo.value};commitCue(entry,'__new__')};cancel.onclick=()=>{cueDraftOpen=false;renderPageInventory()};buttons.append(commit,cancel);box.append(heading,region,labeledInput('Cue note (editor only; never sent to DMS)',memo),buttons);return box
  }
- function renderPageInventory(){
+ function renderPageInventory(preserveDrafts=false){
+  // Deletion must not erase edits in another open inventory row or new-row draft.
+  const priorRows=new Map();const oldScroll=invRows.scrollTop;
+  const inputs=node=>Array.from(node.querySelectorAll('select,input[type="text"]'));
+  if(preserveDrafts)for(const row of invRows.children){const key=row.dataset.cueEditorKey;if(key)priorRows.set(key,{open:row.open,values:inputs(row).map(el=>({value:el.value,label:el.options?.[el.selectedIndex]?.textContent||''}))});}
   invRows.replaceChildren();const pageId=pageSel.value;const pg=activeCuePage();if(!pg)return;
   const sorted=cues.entries.filter(c=>c.pageId===pageId).sort((a,b)=>({page:0,block:1,source:2}[a.scope]-{page:0,block:1,source:2}[b.scope])||String(a.ref).localeCompare(String(b.ref),undefined,{numeric:true})||({load:0,highlight:1,change:2}[a.trigger]-{load:0,highlight:1,change:2}[b.trigger]));
   if(!sorted.length&&!cueDraftOpen){const empty=make('small','No cues here. Use + New inventory row.');empty.style.color='#b3d8c2';invRows.append(empty)}
   sorted.forEach((c,i)=>{
-   const row=make('details','');row.className='fgf42-cue-item';row.style.cssText='border:1px solid #4b7d60;border-radius:7px;background:#193a29;color:#effff3;overflow:hidden';row.open=cueKey(c)===activeRowKey;
+   const row=make('details','');row.className='fgf42-cue-item';row.dataset.cueEditorKey=cueKey(c);row.style.cssText='border:1px solid #4b7d60;border-radius:7px;background:#193a29;color:#effff3;overflow:hidden';row.open=cueKey(c)===activeRowKey;
    const summary=make('summary','');summary.style.cssText='padding:8px;cursor:pointer;min-height:34px;line-height:1.35;overflow-wrap:anywhere';
-   const name=c.scope==='block'?'Section':c.scope[0].toUpperCase()+c.scope.slice(1);summary.textContent=(i+1)+'. '+name+(c.ref?' '+c.ref:'')+' · '+c.trigger.toUpperCase()+' · '+(c.card?.id||c.board||c.display);
+   const name=c.scope==='block'?'Section':c.scope[0].toUpperCase()+c.scope.slice(1);summary.textContent=(i+1)+'. '+name+(c.ref?' '+c.ref:'')+' · '+c.trigger.toUpperCase()+' · '+(c.automated?'Automated Cue':c.card?'Manual · '+(cues.stores.find(s=>s.file===c.card.collection)?.cards.find(x=>x.id===c.card.id)?.label||c.card.id):'Board/display · '+(c.board||c.display));
    summary.onclick=()=>{activeRowKey=cueKey(c);scopeSel.value=c.scope;reloadRefs();refSel.value=c.ref;triggerSel.value=c.trigger;reloadAssignment()};
    const body=make('div','');body.style.cssText='padding:8px;display:grid;gap:7px;border-top:1px solid #39684d';
    const slots=make('div','');slots.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:7px';
    const tr=actionSelect([['load','On Load'],['highlight','On Highlight'],['change','On Change']],c.trigger);
-   const ca=actionSelect(cueCards(),c.card?JSON.stringify([c.card.collection,c.card.id]):'');
+   const ca=actionSelect(cueCards(),c.automated?'@auto':c.card?JSON.stringify([c.card.collection,c.card.id]):'');
    const bo=actionSelect(cueBoards(),c.board||'');
    const di=actionSelect([['keep','Keep display'],['full-data','FULL-DATA'],['qr-data','QR-DATA']],c.display);
-   slots.append(labeledInput('Trigger',tr),labeledInput('Deck Card',ca),labeledInput('Pinboard',bo),labeledInput('Display',di));
+   slots.append(labeledInput('Trigger',tr),labeledInput('Deck Card action',ca),labeledInput('Pinboard',bo),labeledInput('Display',di));
    const memo=document.createElement('input');memo.type='text';memo.value=c.memo||'';memo.maxLength=180;memo.placeholder='Optional private cue note';memo.style.cssText='width:100%;min-width:0;box-sizing:border-box;background:#0d241b;color:#fff;border:1px solid #4c785e;border-radius:5px;padding:7px';
    const actions=make('div','');actions.style.cssText='display:flex;gap:6px;flex-wrap:wrap';
    const apply=make('button','Apply row changes'),menuBtn=make('button','More actions · ⋯');menuBtn.type='button';
-   apply.onclick=()=>{const changed={...c,trigger:tr.value,card:decodeCard(ca.value),board:bo.value,display:di.value,memo:memo.value};commitCue(changed,cueKey(c))};
+   apply.onclick=()=>{const changed={...c,trigger:tr.value,automated:ca.value==='@auto',card:decodeCard(ca.value),board:bo.value,display:di.value,memo:memo.value};commitCue(changed,cueKey(c))};
    const holdItems=()=>[['Remove this cue',()=>removeCue(c)],['Clear row inputs',()=>{ca.value='';bo.value='';di.value='keep';memo.value=' ';showMsg('Row inputs cleared. Choose an action before applying; empty cues are not saved.')}],['Add a new cue row',beginDraft]];
    menuBtn.onclick=e=>menuFor(row,holdItems(),e);
    let holdTimeout=0,wasHeld=false;
@@ -7002,51 +7227,44 @@ function studioCueEditor(){
    actions.append(apply,menuBtn);body.append(slots,labeledInput('Cue note (not sent to DMS)',memo),actions);row.append(summary,body);invRows.append(row)
   });
   if(cueDraftOpen)invRows.append(renderDraft(pg));
-  invTitle.textContent='Page automation · '+sorted.length+' cue'+(sorted.length===1?'':'s')+' · up to 3 rows visible (scroll for more)';
+  if(preserveDrafts){for(const row of invRows.children){const prior=priorRows.get(row.dataset.cueEditorKey);if(!prior)continue;if(row.tagName==='DETAILS')row.open=prior.open;inputs(row).forEach((el,i)=>{const saved=prior.values[i];if(!saved)return;if(el.tagName==='SELECT'&&!Array.from(el.options).some(o=>o.value===saved.value)){const o=make('option',saved.label||saved.value);o.value=saved.value;el.append(o)}el.value=saved.value;if(el.id==='fgf42-draft-scope')el.dispatchEvent(new Event('change'));});}invRows.scrollTop=oldScroll;}
+  invTitle.textContent='Individual cue rows · '+sorted.length+' cue'+(sorted.length===1?'':'s')+' · up to 3 rows visible (scroll for more)';
  }
- function reloadRefs(){const p=project.pages.find(p=>p.id===pageSel.value)||project.pages[0];const scope=scopeSel.value;
-  if(scope==='page')options(refSel,[['','Entire page']],'');
-  else if(scope==='source')options(refSel,[['0','Primary source'],...(p.sources||[]).map((src,i)=>[String(i+1),'Source '+(i+2)+': '+(src.title||src.url||'Untitled')])],refSel.value);
-  else {
-   const refs=[];const walk=(blocks,prefix='',depth=0)=>{if(depth>3)return;(blocks||[]).forEach((block,i)=>{if(!block)return;const id=String(block.id||i);refs.push([id,(prefix?prefix+' / ':'')+'Section '+(i+1)+': '+(block.title||block.type||'Block')]);walk(block.children,(prefix?prefix+' / ':'')+(block.title||block.type||'Block'),depth+1)})};walk(p.blocks||[]);
-   options(refSel,refs,refSel.value);
-  }
-  reloadAssignment();
- }
+ function reloadRefs(preferClick=false){const p=activeCuePage();const scope=scopeSel.value;const vals=cueSources(p,scope);const chosen=scope==='page'?'':(preferClick===true?'*':vals.some(x=>x[0]===refSel.value)?refSel.value:vals.find(x=>x[0]!=='*')?.[0]||'*');options(refSel,vals,chosen);if(refSel.value==='*'&&triggerSel.value==='load')triggerSel.value='highlight';reloadAssignment();}
  function match(){return cues.entries.find(c=>c.pageId===pageSel.value&&c.scope===scopeSel.value&&c.ref===(scopeSel.value==='page'?'':refSel.value)&&c.trigger===triggerSel.value)}
- function reloadAssignment(){const m=match();cardSel.value=m?.card?JSON.stringify([m.card.collection,m.card.id]):'';boardSel.value=m?.board||'';displaySel.value=m?.display||'keep';if(cardSel.selectedIndex<0)cardSel.value='';if(boardSel.selectedIndex<0)boardSel.value='';showMsg(m?'Existing cue loaded for editing':'No cue mapped here yet')}
- storeInput.onchange=async()=>{const file=storeInput.files?.[0];storeInput.value='';if(!file)return;const name=studioFileName(file.name,'buttstore');if(!name||file.size>2*1024*1024)return showMsg('Invalid filename or file exceeds the 2 MiB limit');let raw;try{raw=JSON.parse(await file.text())}catch{return showMsg('Could not read .buttstore JSON')}
-  if(raw?.buttstore_format!=='3DCP-BUTTSTORE'||!Array.isArray(raw?.body?.cards))return showMsg('Unsupported Deck Card collection');
-  importCatalogStore(name,raw.body.cards);
+ function reloadAssignment(){const m=match();cardSel.value=m?.automated?'@auto':m?.card?JSON.stringify([m.card.collection,m.card.id]):(!m&&(refSel.value==='*'||autoEnabled()))?'@auto':'';boardSel.value=m?.board||'';displaySel.value=m?.display||'keep';if(cardSel.selectedIndex<0)cardSel.value='';if(boardSel.selectedIndex<0)boardSel.value='';syncMode();showMsg(m?'Existing '+(m.automated?'Automated':'Manual / board-display')+' cue loaded':'No individual cue mapped here.');}
+ storeInput.onchange=async()=>{const file=storeInput.files?.[0];storeInput.value='';if(!file)return;const name=studioFileName(file.name,'buttstore');if(!name)return showMsg('Invalid .buttstore filename');let raw;try{raw=JSON.parse(await file.text())}catch{return showMsg('Could not read .buttstore JSON')}
+  const cards=studioReadCollection(raw);if(!cards)return showMsg('Unsupported Deck Card collection');
+  importCatalogStore(name,cards);
  };
  boardInput.onchange=()=>{const file=boardInput.files?.[0];boardInput.value='';if(!file)return;const name=studioFileName(file.name,'sboard');if(!name)return showMsg('Choose a valid .sboard filename');mutate(()=>{project.studioCues.boards=[...new Set([...project.studioCues.boards,name])].slice(0,64);project.studioCues.enabled=true});enabled.checked=true;reloadCatalog();reloadAssignment();showMsg('Added sticker/pinboard name: '+name+'. Load the board into DMS too.')};
  function storeVisibleCue(){
   let card=null;if(cardSel.value){try{const [collection,id]=JSON.parse(cardSel.value);card={collection,id}}catch{}}
-  const entry={pageId:pageSel.value,scope:scopeSel.value,ref:scopeSel.value==='page'?'':refSel.value,trigger:triggerSel.value,card,board:boardSel.value,display:displaySel.value,memo:match()?.memo||''};
-  if(entry.scope!=='page'&&!entry.ref)return showMsg('Choose a section or source first.');
-  if(!card&&!entry.board&&entry.display==='keep')return showMsg('Choose a Deck Card, Pinboard, or display mode to add a cue.');
+  const entry={pageId:pageSel.value,scope:scopeSel.value,ref:scopeSel.value==='page'?'':refSel.value,trigger:triggerSel.value,automated:cardSel.value==='@auto',card:cardSel.value==='@auto'?null:card,board:boardSel.value,display:displaySel.value,memo:match()?.memo||''};
+  if(entry.scope!=='page'&&!entry.ref)return showMsg('Choose a section or source first.');if(entry.ref==='*'&&entry.trigger==='load')return showMsg('On Click uses Highlight or Change, not Load.');if(entry.ref==='*'&&!entry.automated)return showMsg('On Click requires Automated Cue or select a specific target.');
+  if(!entry.automated&&!card&&!entry.board&&entry.display==='keep')return showMsg('No individual action selected. Page-wide automation needs no individual row. Choose a saved card, board, display mode, or Automated Cue to create one.');
   mutate(()=>{const target=project.studioCues;target.entries=target.entries.filter(c=>!(c.pageId===entry.pageId&&c.scope===entry.scope&&c.ref===entry.ref&&c.trigger===entry.trigger));target.entries.push(entry);target.enabled=true});
-  cues=project.studioCues;enabled.checked=true;const keep={card:cardSel.value,board:boardSel.value,display:displaySel.value};reloadCatalog();cardSel.value=keep.card;boardSel.value=keep.board;displaySel.value=keep.display;
+  cues=project.studioCues;enabled.checked=true;activeRowKey=cueKey(entry);reloadCatalog();reloadAssignment();
   showMsg('Cue recorded. Save the .fgf to retain it.');
  }
  addCue.onclick=storeVisibleCue;
- for(const field of [cardSel,boardSel,displaySel])field.addEventListener('change',()=>showMsg('Selection ready. Choose Add Cue / Update Selected to commit.'));
- duplicateCue.onclick=()=>{const existing=match();if(!existing)return showMsg('Choose an existing cue to duplicate.');const next=['load','highlight','change'].find(t=>!cues.entries.some(c=>c.pageId===existing.pageId&&c.scope===existing.scope&&c.ref===existing.ref&&c.trigger===t));if(!next)return showMsg('This cue object already has all three triggers.');triggerSel.value=next;cardSel.value=existing.card?JSON.stringify([existing.card.collection,existing.card.id]):'';boardSel.value=existing.board;displaySel.value=existing.display;storeVisibleCue()};
+ for(const field of [cardSel,boardSel,displaySel])field.addEventListener('change',()=>{syncMode();showMsg('Selection ready. Choose Save individual cue to commit.')});
+ duplicateCue.onclick=()=>{const existing=match();if(!existing)return showMsg('Choose an existing cue to duplicate.');const next=['load','highlight','change'].find(t=>!cues.entries.some(c=>c.pageId===existing.pageId&&c.scope===existing.scope&&c.ref===existing.ref&&c.trigger===t));if(!next)return showMsg('This cue object already has all three triggers.');triggerSel.value=next;cardSel.value=existing.automated?'@auto':existing.card?JSON.stringify([existing.card.collection,existing.card.id]):'';syncMode();boardSel.value=existing.board;displaySel.value=existing.display;storeVisibleCue()};
  save.onclick=()=>{saveProject();showMsg('Save .fgf requested. Review the downloaded file before replacing your episode copy.')};
- remove.onclick=()=>{mutate(()=>{const x=project.studioCues;x.entries=x.entries.filter(c=>!(c.pageId===pageSel.value&&c.scope===scopeSel.value&&c.ref===(scopeSel.value==='page'?'':refSel.value)&&c.trigger===triggerSel.value))});cues=project.studioCues;reloadCatalog();reloadAssignment();showMsg('Selected cue cleared.')};
- undo.onclick=()=>{historyStep('undo');cues=project.studioCues;reloadCatalog();reloadAssignment()};
- redo.onclick=()=>{historyStep('redo');cues=project.studioCues;reloadCatalog();reloadAssignment()};
+ remove.onclick=()=>{mutate(()=>{const x=project.studioCues;x.entries=x.entries.filter(c=>!(c.pageId===pageSel.value&&c.scope===scopeSel.value&&c.ref===(scopeSel.value==='page'?'':refSel.value)&&c.trigger===triggerSel.value))});cues=project.studioCues;activeRowKey='';reloadCatalog(true);showMsg('Selected cue cleared. Individual cue selections unchanged.')};
+ undo.onclick=()=>{historyStep('undo');cues=project.studioCues;reloadCatalog();enabled.checked=cues.enabled;showMsg('Undo: saved mappings updated; individual cue selections unchanged.')};
+ redo.onclick=()=>{historyStep('redo');cues=project.studioCues;reloadCatalog();enabled.checked=cues.enabled;showMsg('Redo: saved mappings updated; individual cue selections unchanged.')};
  let held=false,holdStarted=0,holdTimer=0;
- const clearAllNow=()=>{mutate(()=>{project.studioCues.entries=[]});cues=project.studioCues;reloadCatalog();reloadAssignment();showMsg('All cue mappings cleared. Imported collection names remain.')};
+ const clearAllNow=()=>{mutate(()=>{project.studioCues.entries=[];project.studioCues.autoPages=[]});cues=project.studioCues;reloadCatalog();showMsg('All cue mappings cleared. Imported collection names and individual cue selections remain.')};
  clearAll.addEventListener('pointerdown',()=>{held=false;holdStarted=performance.now();holdTimer=setTimeout(()=>{held=true;clearAllNow()},3149)});
  for(const name of ['pointerup','pointercancel','pointerleave'])clearAll.addEventListener(name,()=>clearTimeout(holdTimer));
  clearAll.onclick=()=>{if(held){held=false;return}if(window.confirm('Do you want to clear all cues?'))clearAllNow()};
  close.onclick=()=>overlay.remove();overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove()});overlay.addEventListener('keydown',e=>{if(e.key==='Escape')overlay.remove()});
- pageSel.onchange=()=>{reloadRefs();renderPageInventory();chatToggle.checked=!!project.pages.find(x=>x.id===pageSel.value)?.chatThankYou};scopeSel.onchange=reloadRefs;refSel.onchange=reloadAssignment;triggerSel.onchange=reloadAssignment;
+ pageSel.onchange=()=>{syncPageAutomation();reloadRefs(autoEnabled());renderPageInventory();chatToggle.checked=!!project.pages.find(x=>x.id===pageSel.value)?.chatThankYou};scopeSel.onchange=()=>reloadRefs(autoEnabled());refSel.onchange=()=>{if(refSel.value==='*'&&triggerSel.value==='load')triggerSel.value='highlight';reloadAssignment()};triggerSel.onchange=reloadAssignment;
  chatToggle.onchange=()=>{const pg=project.pages.find(x=>x.id===pageSel.value);if(pg){mutate(()=>pg.chatThankYou=chatToggle.checked);showMsg('Chat Thank You page '+(chatToggle.checked?'marked':'unmarked')+'. Save .fgf when finished.')}};
  insertChat.onclick=()=>{let position=project.pages.findIndex(pg=>/ending.?talk|last.?talk/i.test(pg.title||''));if(position<0)position=project.pages.findIndex(pg=>/ending|credits/i.test(pg.title||''));if(position<0)position=project.pages.length;const pg=mk('Chat Thank You','thanks');pg.chatThankYou=true;pg.tag='LIVE CHAT / OPTIONAL THANKS';pg.lede='Special thank you to everyone who joined the chat!';pg.body='Customize this optional closing scene with your show assets and chat acknowledgements.';mutate(()=>{project.pages.splice(position,0,pg);index=position});redraw();options(pageSel,project.pages.map((p,i)=>[p.id,(i+1)+'. '+p.title]),pg.id);reloadRefs();chatToggle.checked=true;showMsg('Inserted Chat Thank You before Ending Talk where available. It starts skipped in every broadcaster until enabled. Save .fgf to keep.');};
  options(pageSel,project.pages.map((p,i)=>[p.id,(i+1)+'. '+p.title]),project.pages[index]?.id);
- options(scopeSel,[['page','Page'],['block','Section'],['source','Source']],'page');reloadCatalog();reloadRefs();chatToggle.checked=!!project.pages.find(x=>x.id===pageSel.value)?.chatThankYou;
+ options(scopeSel,[['page','Page'],['block','Section'],['source','Source']],'page');reloadCatalog();syncPageAutomation();reloadRefs();chatToggle.checked=!!project.pages.find(x=>x.id===pageSel.value)?.chatThankYou;
 }
 function installObsBackgroundEditor(){
  const trigger=$('obsBgBtn');if(!trigger)return;
@@ -7097,7 +7315,7 @@ function installStudioCueButton(){const anchor=$('saveProjectBtn');if(!anchor||d
 function swarTextExcluded(type,value,data,publish,mode){
  return mode==='web'&&!!(data||value)&&!(value&&publish&&S.swarTextType(type));
 }
- function safeProject(includeEditorMap=true,outputMode='project'){return {studioCues:safeStudioCues(project.studioCues),flowMap:includeEditorMap?safeFlowMap():undefined,schema:'FGF/0.1',obsSafe:normalSafe(project.obsSafe),showName:clipString(project.showName,90),episodeTitle:clipString(project.episodeTitle,180),showTag:S.cleanTag(project.showTag),epTag:S.cleanTag(project.epTag),shortTag:S.cleanTag(project.shortTag),theme:(()=>{const v=S.safeTheme(project.theme);if(outputMode==='web')v.backgroundData='';return v})(),broadcast:(()=>{const v=S.safeBroadcast(project.broadcast);if(outputMode==='web'){v.adImage='';v.qrImage='';}return v})(),pages:project.pages.map(p=>({id:clipString(p.id,64),sizing:S.safeSizing(p.sizing),sourceSizing:S.safeSizing(p.sourceSizing),title:clipString(p.title,180),chatThankYou:p.chatThankYou===true,obsSafeUnique:p.obsSafeUnique===true,obsSafeOverride:normalSafe(p.obsSafeOverride||project.obsSafe),theme:(()=>{const v=S.safePageTheme(p.theme||{palette:'inherit',gradient:'inherit'});if(outputMode==='web')v.backgroundData='';return v})(),themeAccentOverride:!!p.themeAccentOverride,template:templates.some(t=>t[0]===p.template)?p.template:'split',syncSeconds:S.fgf39Config(p).seconds,syncShape:S.fgf39Config(p).shape,syncSize:S.fgf39Config(p).size,syncTrigger:S.fgf39Config(p).syncTrigger,rollTrigger:S.fgf39Config(p).rollTrigger,rollAdvance:S.fgf39Config(p).advance,tag:clipString(p.tag,70),blogProofMode:['side','inline','wide'].includes(p.blogProofMode)?p.blogProofMode:'side',blogTextWidth:Math.max(45,Math.min(75,Math.round(Number(p.blogTextWidth)||65))),routeRole:routeRoles.some(r=>r[0]===p.routeRole)?p.routeRole:'standard',routePrompt:clipString(p.routePrompt||'',220),lede:clipString(p.lede,4000),body:clipString(p.body,5000),proofTitle:clipString(p.proofTitle,180),readyForCues:p.readyForCues===true,pageRegions:Array.isArray(p.pageRegions)?[...new Set(p.pageRegions.filter(x=>/^R(?:[5-9]|1[0-2])$/.test(x)))].slice(0,8):[],pageRegionSettings:S.pageRegionConfigs(p.pageRegionSettings),textAlign:['left','center','fill','right'].includes(p.textAlign)?p.textAlign:'left',pagePadding:Math.max(0,Math.min(96,Number(p.pagePadding)||12)),fieldGuideRight:['notes','bullets','hero','source'].includes(p.fieldGuideRight)?p.fieldGuideRight:'notes',fieldGuideRightText:clipString(p.fieldGuideRightText,4000),faqColumns:[2,3,4].includes(Number(p.faqColumns))?Number(p.faqColumns):2,galleryMode:p.galleryMode==='grid'?'grid':'carousel',galleryColumns:[2,3,4].includes(Number(p.galleryColumns))?Number(p.galleryColumns):2,perspectiveTabs:(Array.isArray(p.perspectiveTabs)?p.perspectiveTabs:[]).slice(0,16).map((v,i)=>({id:clipString(v.id||('tab'+i),50),sizing:S.safeSizing(v.sizing),title:clipString(v.title||'Perspective '+(i+1),160),kind:['hero','source','media','document','code','notes','common'].includes(v.kind)?v.kind:'hero',text:clipString(v.text,24000),detail:clipString(v.detail,1200),sourceIndex:Math.max(0,Math.min(15,Math.round(Number(v.sourceIndex)||0))),url:S.url(v.url),fileData:outputMode==='web'?'':S.localAsset(v.fileData),localText:swarExportText(v.sourceType,v.localText,false,outputMode),sourceType:clipString(v.sourceType||'',24),mediaFilename:clipString(v.mediaFilename||'',180),localExcluded:outputMode==='web'&&!!(v.fileData||v.localText)})),journeyMapSteps:(Array.isArray(p.journeyMapSteps)?p.journeyMapSteps:[]).slice(0,32).map((s,i)=>({id:clipString(s.id||('j'+i),48),label:clipString(s.label||'Journey '+(i+1),150),detail:clipString(s.detail||'',3000),targetId:clipString(s.targetId||'',64)})),proofWindows:(Array.isArray(p.proofWindows)?p.proofWindows:[]).slice(0,8).map(w=>({sourceIndex:Math.max(0,Math.min(15,Math.round(Number(w.sourceIndex)||0))),position:['left','right','wide'].includes(w.position)?w.position:'right'})),separatorMediaPosition:['none','left','right','top','bottom'].includes(p.separatorMediaPosition)?p.separatorMediaPosition:'none',heroMediaPosition:['left','right','top','bottom'].includes(p.heroMediaPosition)?p.heroMediaPosition:'right',heroMediaWidth:[25,33,40,50,67].includes(Number(p.heroMediaWidth))?Number(p.heroMediaWidth):40,creditsMarqueeLoop:p.creditsMarqueeLoop!==false,creditsMarqueeSeconds:Math.max(12,Math.min(120,Math.round(Number(p.creditsMarqueeSeconds)||30))),sponsorMediaSide:p.sponsorMediaSide==='right'?'right':'left',sponsorMediaRatio:[20,33,50,67,100].includes(Number(p.sponsorMediaRatio))?Number(p.sponsorMediaRatio):20,sponsorMediaX:['left','center','right'].includes(p.sponsorMediaX)?p.sponsorMediaX:'center',sponsorMediaY:['top','center','bottom'].includes(p.sponsorMediaY)?p.sponsorMediaY:'center',sponsorMediaFit:p.sponsorMediaFit==='cover'?'cover':'contain',sponsorHeight:Math.max(140,Math.min(620,Number(p.sponsorHeight)||220)),journeyMode:p.journeyMode==='citation'?'citation':'preview',sourceType:clipString(p.sourceType||'link',30),sourceDisplay:['preview','sectioned','citation'].includes(p.sourceDisplay)?p.sourceDisplay:'preview',webMode:['auto','snapshot','external','grayjay','reader','relay'].includes(p.webMode)?p.webMode:'auto',webReaderText:clipString(p.webReaderText||'',8000),webSnapshotData:outputMode==='web'?'':S.imageUrl(p.webSnapshotData),webSnapshotExcluded:outputMode==='web'&&!!p.webSnapshotData,sourceLocalData:outputMode==='web'?'':S.localAsset(p.sourceLocalData),sourceLocalText:swarExportText(p.sourceType,p.sourceLocalText,p.publicReader===true,outputMode),publicReader:outputMode==='project'?p.publicReader===true:undefined,sourceLocalExcluded:swarTextExcluded(p.sourceType,p.sourceLocalText,p.sourceLocalData,p.publicReader===true,outputMode),url:S.url(p.url),viewer:['auto','embed','link','trusted'].includes(p.viewer)?p.viewer:'auto',sourceCue:S.mediaCue(p.sourceCue),sourceDeck:['tabs','filmstrip'].includes(p.sourceDeck)?p.sourceDeck:'tabs',status:clipString(p.status,64),wideHeight:Math.min(38,Math.max(10,Number.isFinite(Number(p.wideHeight))?Math.round(Number(p.wideHeight)):24)),summaryHeight:Math.min(38,Math.max(10,Number.isFinite(Number(p.summaryHeight))?Math.round(Number(p.summaryHeight)):19)),split:S.clampRegion(p.split,20,80,42),separator:sep.some(s=>s[0]===p.separator)?p.separator:'line',gridLayout:(()=>{const kind=gridKinds[p.template];const g=S.gridForPage(p,kind);return {enabled:g.enabled,kind:kind||'',cells:g.cells};})(),accent:/^#[0-9a-f]{6}$/i.test(p.accent)?p.accent:'#8dfaaf',paint:sanitizePaint(p.paint),checklistNotes:clipString(p.checklistNotes||'',4000),checklistSplit:Math.max(20,Math.min(80,Math.round(Number(p.checklistSplit)||54))),checklistItems:(Array.isArray(p.checklistItems)?p.checklistItems:[]).slice(0,24).map((item,i)=>({id:clipString(item?.id||('c'+i),48),label:clipString(item?.label||'',240),detail:clipString(item?.detail||'',1500),done:item?.done===true,sourceIndex:Number.isInteger(Number(item?.sourceIndex))?Math.max(-1,Math.min(15,Number(item.sourceIndex))):-1})),sourceNote:clipString(p.sourceNote,1000),sourceRole:clipString(p.sourceRole,40),sourceClaim:clipString(p.sourceClaim,1200),sourceLimits:clipString(p.sourceLimits,1200),sourceVerification:['unreviewed','identified','reviewed','corroborated','contested'].includes(p.sourceVerification)?p.sourceVerification:'unreviewed',activeSource:Math.max(0,Math.min(15,Number(p.activeSource)||0)),blocks:(Array.isArray(p.blocks)?p.blocks:[]).slice(0,24).map(b=>{const redact=x=>{if(outputMode==='web'){x.localExcluded=!!(x.imageData||x.fileData||x.localFileImported);if(x.localFileImported&&!['qa','faqcard','interviewcard','journeycard'].includes(x.type))x.text='';x.imageData='';x.fileData='';}if(outputMode!=='project'&&['script','markdown'].includes(x.type))x.text=S.swarDocumentText(x.text,x.type);if(Array.isArray(x.children))x.children.forEach(redact);return x;};return redact(publicBlock(b));}),links:safePageLinks(p),sources:(Array.isArray(p.sources)?p.sources:[]).slice(0,15).map(s=>({title:clipString(s.title,180),sizing:S.safeSizing(s.sizing),sourceType:clipString(s.sourceType||'link',30),sourceDisplay:['preview','sectioned','citation'].includes(s.sourceDisplay)?s.sourceDisplay:'preview',webMode:['auto','snapshot','external','grayjay','reader','relay'].includes(s.webMode)?s.webMode:'auto',webReaderText:clipString(s.webReaderText||'',8000),webSnapshotData:outputMode==='web'?'':S.imageUrl(s.webSnapshotData),webSnapshotExcluded:outputMode==='web'&&!!s.webSnapshotData,localData:outputMode==='web'?'':S.localAsset(s.localData),localText:swarExportText(s.sourceType,s.localText,s.publicReader===true,outputMode),publicReader:outputMode==='project'?s.publicReader===true:undefined,localExcluded:swarTextExcluded(s.sourceType,s.localText,s.localData,s.publicReader===true,outputMode),url:S.url(s.url),note:clipString(s.note,1000),role:clipString(s.role,40),claim:clipString(s.claim,1200),limits:clipString(s.limits,1200),verification:['unreviewed','identified','reviewed','corroborated','contested'].includes(s.verification)?s.verification:'unreviewed',viewer:['auto','embed','link','trusted'].includes(s.viewer)?s.viewer:'auto',cue:S.mediaCue(s.cue)})),credits:clipString(p.credits,4000),mediaData:outputMode==='web'?'':S.imageUrl(p.mediaData),mediaExcluded:outputMode==='web'&&!!p.mediaData,mediaLink:S.url(p.mediaLink),mediaPlacement:['information','proof','bottom'].includes(p.mediaPlacement)?p.mediaPlacement:'proof',approved:p.approved===true}))}}
+ function safeProject(includeEditorMap=true,outputMode='project'){return {studioCues:safeStudioCues(project.studioCues),flowMap:includeEditorMap?safeFlowMap():undefined,schema:'FGF/0.1',obsSafe:normalSafe(project.obsSafe),showName:clipString(project.showName,90),episodeTitle:clipString(project.episodeTitle,180),showTag:S.cleanTag(project.showTag),epTag:S.cleanTag(project.epTag),shortTag:S.cleanTag(project.shortTag),theme:(()=>{const v=S.safeTheme(project.theme);if(outputMode==='web')v.backgroundData='';return v})(),broadcast:(()=>{const v=S.safeBroadcast(project.broadcast);if(outputMode==='web'){v.adImage='';v.qrImage='';}return v})(),pages:project.pages.map(p=>({id:clipString(p.id,64),sizing:S.safeSizing(p.sizing),sourceSizing:S.safeSizing(p.sourceSizing),title:clipString(p.title,180),chatThankYou:p.chatThankYou===true,obsSafeUnique:p.obsSafeUnique===true,obsSafeOverride:normalSafe(p.obsSafeOverride||project.obsSafe),theme:(()=>{const v=S.safePageTheme(p.theme||{palette:'inherit',gradient:'inherit'});if(outputMode==='web')v.backgroundData='';return v})(),themeAccentOverride:!!p.themeAccentOverride,template:templates.some(t=>t[0]===p.template)?p.template:'split',syncSeconds:S.fgf39Config(p).seconds,syncShape:S.fgf39Config(p).shape,syncSize:S.fgf39Config(p).size,syncTrigger:S.fgf39Config(p).syncTrigger,rollTrigger:S.fgf39Config(p).rollTrigger,rollAdvance:S.fgf39Config(p).advance,tag:clipString(p.tag,70),blogProofMode:['side','inline','wide'].includes(p.blogProofMode)?p.blogProofMode:'side',blogTextWidth:Math.max(45,Math.min(75,Math.round(Number(p.blogTextWidth)||65))),routeRole:routeRoles.some(r=>r[0]===p.routeRole)?p.routeRole:'standard',routePrompt:clipString(p.routePrompt||'',220),lede:clipString(p.lede,4000),body:clipString(p.body,5000),proofTitle:clipString(p.proofTitle,180),readyForCues:p.readyForCues===true,pageRegions:Array.isArray(p.pageRegions)?[...new Set(p.pageRegions.filter(x=>/^R(?:[5-9]|1[0-2])$/.test(x)))].slice(0,8):[],pageRegionSettings:S.pageRegionConfigs(p.pageRegionSettings),textAlign:['left','center','fill','right'].includes(p.textAlign)?p.textAlign:'left',pagePadding:Math.max(0,Math.min(96,Number(p.pagePadding)||12)),fieldGuideRight:['notes','bullets','hero','source'].includes(p.fieldGuideRight)?p.fieldGuideRight:'notes',fieldGuideRightText:clipString(p.fieldGuideRightText,4000),faqColumns:[2,3,4].includes(Number(p.faqColumns))?Number(p.faqColumns):2,galleryMode:p.galleryMode==='grid'?'grid':'carousel',galleryColumns:[2,3,4].includes(Number(p.galleryColumns))?Number(p.galleryColumns):2,perspectiveTabs:(Array.isArray(p.perspectiveTabs)?p.perspectiveTabs:[]).slice(0,16).map((v,i)=>({id:clipString(v.id||('tab'+i),50),sizing:S.safeSizing(v.sizing),title:clipString(v.title||'Perspective '+(i+1),160),kind:['hero','source','media','document','code','notes','common'].includes(v.kind)?v.kind:'hero',text:clipString(v.text,24000),detail:clipString(v.detail,1200),sourceIndex:Math.max(0,Math.min((p.sources||[]).length,Math.round(Number(v.sourceIndex)||0))),url:S.url(v.url),fileData:outputMode==='web'?'':S.localAsset(v.fileData),localText:swarExportText(v.sourceType,v.localText,false,outputMode),sourceType:clipString(v.sourceType||'',24),mediaFilename:clipString(v.mediaFilename||'',180),localExcluded:outputMode==='web'&&!!(v.fileData||v.localText)})),journeyMapSteps:(Array.isArray(p.journeyMapSteps)?p.journeyMapSteps:[]).slice(0,32).map((s,i)=>({id:clipString(s.id||('j'+i),48),label:clipString(s.label||'Journey '+(i+1),150),detail:clipString(s.detail||'',3000),targetId:clipString(s.targetId||'',64)})),proofWindows:(Array.isArray(p.proofWindows)?p.proofWindows:[]).slice(0,8).map(w=>({sourceIndex:Math.max(0,Math.min((p.sources||[]).length,Math.round(Number(w.sourceIndex)||0))),position:['left','right','wide'].includes(w.position)?w.position:'right'})),separatorMediaPosition:['none','left','right','top','bottom'].includes(p.separatorMediaPosition)?p.separatorMediaPosition:'none',heroMediaPosition:['left','right','top','bottom'].includes(p.heroMediaPosition)?p.heroMediaPosition:'right',heroMediaWidth:[25,33,40,50,67].includes(Number(p.heroMediaWidth))?Number(p.heroMediaWidth):40,creditsMarqueeLoop:p.creditsMarqueeLoop!==false,creditsMarqueeSeconds:Math.max(12,Math.min(120,Math.round(Number(p.creditsMarqueeSeconds)||30))),sponsorMediaSide:p.sponsorMediaSide==='right'?'right':'left',sponsorMediaRatio:[20,33,50,67,100].includes(Number(p.sponsorMediaRatio))?Number(p.sponsorMediaRatio):20,sponsorMediaX:['left','center','right'].includes(p.sponsorMediaX)?p.sponsorMediaX:'center',sponsorMediaY:['top','center','bottom'].includes(p.sponsorMediaY)?p.sponsorMediaY:'center',sponsorMediaFit:p.sponsorMediaFit==='cover'?'cover':'contain',sponsorHeight:Math.max(140,Math.min(620,Number(p.sponsorHeight)||220)),journeyMode:p.journeyMode==='citation'?'citation':'preview',sourceType:clipString(p.sourceType||'link',30),sourceDisplay:['preview','sectioned','citation'].includes(p.sourceDisplay)?p.sourceDisplay:'preview',webMode:['auto','snapshot','external','grayjay','reader','relay'].includes(p.webMode)?p.webMode:'auto',webReaderText:clipString(p.webReaderText||'',8000),webSnapshotData:outputMode==='web'?'':S.imageUrl(p.webSnapshotData),webSnapshotExcluded:outputMode==='web'&&!!p.webSnapshotData,sourceLocalData:outputMode==='web'?'':S.localAsset(p.sourceLocalData),sourceLocalText:swarExportText(p.sourceType,p.sourceLocalText,p.publicReader===true,outputMode),publicReader:outputMode==='project'?p.publicReader===true:undefined,sourceLocalExcluded:swarTextExcluded(p.sourceType,p.sourceLocalText,p.sourceLocalData,p.publicReader===true,outputMode),url:S.url(p.url),viewer:['auto','embed','link','trusted'].includes(p.viewer)?p.viewer:'auto',sourceCue:S.mediaCue(p.sourceCue),sourceDeck:['tabs','filmstrip'].includes(p.sourceDeck)?p.sourceDeck:'tabs',status:clipString(p.status,64),wideHeight:Math.min(38,Math.max(10,Number.isFinite(Number(p.wideHeight))?Math.round(Number(p.wideHeight)):24)),summaryHeight:Math.min(38,Math.max(10,Number.isFinite(Number(p.summaryHeight))?Math.round(Number(p.summaryHeight)):19)),split:S.clampRegion(p.split,20,80,42),separator:sep.some(s=>s[0]===p.separator)?p.separator:'line',gridLayout:(()=>{const kind=gridKinds[p.template];const g=S.gridForPage(p,kind);return {enabled:g.enabled,kind:kind||'',cells:g.cells};})(),accent:/^#[0-9a-f]{6}$/i.test(p.accent)?p.accent:'#8dfaaf',paint:sanitizePaint(p.paint),checklistNotes:clipString(p.checklistNotes||'',4000),checklistSplit:Math.max(20,Math.min(80,Math.round(Number(p.checklistSplit)||54))),checklistItems:(Array.isArray(p.checklistItems)?p.checklistItems:[]).slice(0,24).map((item,i)=>({id:clipString(item?.id||('c'+i),48),label:clipString(item?.label||'',240),detail:clipString(item?.detail||'',1500),done:item?.done===true,sourceIndex:Number.isInteger(Number(item?.sourceIndex))?Math.max(-1,Math.min((p.sources||[]).length,Number(item.sourceIndex))):-1})),sourceNote:clipString(p.sourceNote,1000),sourceRole:clipString(p.sourceRole,40),sourceClaim:clipString(p.sourceClaim,1200),sourceLimits:clipString(p.sourceLimits,1200),sourceVerification:['unreviewed','identified','reviewed','corroborated','contested'].includes(p.sourceVerification)?p.sourceVerification:'unreviewed',activeSource:Math.max(0,Math.min((p.sources||[]).length,Math.trunc(Number(p.activeSource)||0))),blocks:(Array.isArray(p.blocks)?p.blocks:[]).slice(0,24).map(b=>{const redact=x=>{if(outputMode==='web'){x.localExcluded=!!(x.imageData||x.fileData||x.localFileImported);if(x.localFileImported&&!['qa','faqcard','interviewcard','journeycard'].includes(x.type))x.text='';x.imageData='';x.fileData='';}if(outputMode!=='project'&&['script','markdown'].includes(x.type))x.text=S.swarDocumentText(x.text,x.type);if(Array.isArray(x.children))x.children.forEach(redact);return x;};return redact(publicBlock(b));}),links:safePageLinks(p),sources:(Array.isArray(p.sources)?p.sources:[]).map(s=>({title:clipString(s.title,180),sizing:S.safeSizing(s.sizing),sourceType:clipString(s.sourceType||'link',30),sourceDisplay:['preview','sectioned','citation'].includes(s.sourceDisplay)?s.sourceDisplay:'preview',webMode:['auto','snapshot','external','grayjay','reader','relay'].includes(s.webMode)?s.webMode:'auto',webReaderText:clipString(s.webReaderText||'',8000),webSnapshotData:outputMode==='web'?'':S.imageUrl(s.webSnapshotData),webSnapshotExcluded:outputMode==='web'&&!!s.webSnapshotData,localData:outputMode==='web'?'':S.localAsset(s.localData),localText:swarExportText(s.sourceType,s.localText,s.publicReader===true,outputMode),publicReader:outputMode==='project'?s.publicReader===true:undefined,localExcluded:swarTextExcluded(s.sourceType,s.localText,s.localData,s.publicReader===true,outputMode),url:S.url(s.url),note:clipString(s.note,1000),role:clipString(s.role,40),claim:clipString(s.claim,1200),limits:clipString(s.limits,1200),verification:['unreviewed','identified','reviewed','corroborated','contested'].includes(s.verification)?s.verification:'unreviewed',viewer:['auto','embed','link','trusted'].includes(s.viewer)?s.viewer:'auto',cue:S.mediaCue(s.cue)})),credits:clipString(p.credits,4000),mediaData:outputMode==='web'?'':S.imageUrl(p.mediaData),mediaExcluded:outputMode==='web'&&!!p.mediaData,mediaLink:S.url(p.mediaLink),mediaPlacement:['information','proof','bottom'].includes(p.mediaPlacement)?p.mediaPlacement:'proof',approved:p.approved===true}))}}
 function audit(data){
  const issues=[];const check=(raw,ctx)=>{
   const v=String(raw||'').trim();if(!v)return;
@@ -7753,7 +7971,7 @@ function openPublishStudio(){
  const title=document.createElement('h2');title.textContent='▣ Publish Studio · Direct exports';
  const intro=document.createElement('p');intro.textContent='Itemized advisory only. Save .fgf, Public HTML and Show HTML remain separate single-file downloads. No ZIP and no acknowledgement requirement.';
  const counts=document.createElement('div');counts.className='publish-metrics';
- for(const [value,label] of [[review.chapters,'Chapters'],[review.sources.length,'Linked references'],[review.assets.count,'Embedded images'],[(project.studioCues?.enabled&&(project.studioCues?.entries||[]).length)?1:0,'Automated'],[review.review.length,'Review items']]){const el=document.createElement('div');el.className='publish-stat';const strong=document.createElement('strong');strong.textContent=String(value);const small=document.createElement('small');small.textContent=label;el.append(strong,small);counts.append(el)}
+ for(const [value,label] of [[review.chapters,'Chapters'],[review.sources.length,'Linked references'],[review.assets.count,'Embedded images'],[(project.studioCues?.enabled&&((project.studioCues?.entries||[]).length||(project.studioCues?.autoPages||[]).length))?1:0,'Automated'],[review.review.length,'Review items']]){const el=document.createElement('div');el.className='publish-stat';const strong=document.createElement('strong');strong.textContent=String(value);const small=document.createElement('small');small.textContent=label;el.append(strong,small);counts.append(el)}
  const issues=document.createElement('div');issues.className='publish-findings';
  const findings=review.review;if(!findings.length){issues.textContent='No private file paths or unsupported embedded link references detected.'}
  for(const item of findings){const b=document.createElement('button');b.type='button';b.textContent=item+' · Go to page';const m=String(item).match(/Page (\d+)/);b.onclick=()=>{hideModal();if(m){go(Math.max(0,Math.min(project.pages.length-1,Number(m[1])-1)));$('stage').style.outline='3px solid orange';setTimeout(()=>$('stage').style.outline='',2000)}setStatus('Review item selected: '+item)};issues.append(b)}
@@ -7807,7 +8025,7 @@ function fgf43EvidenceWrite(p,n,key,value){
  mutate(()=>{if(field==='sourceDisplay'&&value==='preview')fgf472EnableLiveSource(src);src[field]=value;p.approved=false});syncApproval();redraw();setStatus('Evidence Locker: changed field saved in the current FGF project. Use Save .fgf to write the file.');return true;
 }
 function fgf43EvidenceDuplicate(p,n){
- const all=fgf43EvidenceEntries(p);if((p.sources||[]).length>=15){setStatus('Evidence limit reached: 16 total sources per page.');return;}
+ const all=fgf43EvidenceEntries(p);
  const e=all[n];if(!e)return;
  const src=e.primary?{title:e.title,url:e.url,role:e.role,note:e.note,sourceDisplay:e.sourceDisplay,sourceType:e.sourceType,viewer:p.viewer||'auto'}:JSON.parse(JSON.stringify(e.src));
  mutate(()=>{p.sources=Array.isArray(p.sources)?p.sources:[];p.sources.push(src);p.approved=false});fgf43SelectedSource=p.sources.length;syncApproval();redraw();openFGF43EvidenceLocker();
@@ -7820,7 +8038,6 @@ function fgf43EvidenceRemove(p,n){
 function fgf43AddPublicSource(p,record){
  const u=S.url(record.url);if(!u){fgf43Status('Evidence Locker: a public HTTP/HTTPS URL is required to add this link.');return false;}
  const existing=fgf43EvidenceEntries(p).some(e=>e.url===u);if(existing){fgf43Status('Evidence Locker: this page already has that link.');return false;}
- if(p.url&&(p.sources||[]).length>=15){fgf43Status('Evidence Locker: page source limit reached.');return false;}
  mutate(()=>{
   if(!p.url){p.url=u;p.proofTitle=String(record.title||'Public source').slice(0,180);p.sourceRole=String(record.role||'Reference').slice(0,40);p.sourceNote=String(record.note||'').slice(0,1000);p.sourceDisplay=record.sourceDisplay||'citation';fgf43SelectedSource=0;}
   else{p.sources=Array.isArray(p.sources)?p.sources:[];p.sources.push({url:u,title:String(record.title||'Public source').slice(0,180),role:String(record.role||'Reference').slice(0,40),note:String(record.note||'').slice(0,1000),sourceDisplay:record.sourceDisplay||'citation',viewer:'auto',sourceType:'link'});fgf43SelectedSource=p.sources.length;}
@@ -8312,6 +8529,14 @@ function fgfSizingPanelRefresh(){
   const size=area.owner[area.field]?.areas?.[area.key]||{};
   const cfg=S.stageSizingRegion(area);
   const write=(k,v)=>fgfSizingCommit(()=>fgfSizingAreaFields(area,k,v));
+  if(area.kind==='image'){
+   const hint=document.createElement('p');hint.className='fgf45-ratio-note';hint.textContent='Resize the actual image, independently of its card. Fill card height uses the available internal card/viewport height; Contain preserves the whole image, Cover crops, Stretch may distort.';selected.append(hint);
+   number(selected,'Image width (%)',5,100,size.mediaWidth??100,v=>write('mediaWidth',S.clampRegion(v,5,100,100)));
+   makeSelect(selected,'Image height mode',[['','Template default'],['auto','Natural proportions / no height cap'],['fixed','Custom pixel height'],['fill','Fill internal card height']],size.mediaMode||'',v=>{write('mediaMode',v);if(!v){write('mediaWidth','');write('mediaHeight','');write('mediaFit','');}flushEdit();fgfSizingPanelRefresh();});
+   if(size.mediaMode==='fixed')number(selected,'Image height (px)',1,2400,size.mediaHeight??300,v=>write('mediaHeight',S.clampRegion(v,1,2400,300)));
+   makeSelect(selected,'Image fit',[['','Default (contain)'],['contain','Contain · whole image'],['cover','Cover · crop to fill'],['fill','Stretch · fill both dimensions']],size.mediaFit||'',v=>write('mediaFit',v));
+   selected.append(fabButton('Fill card · preserve image',()=>{fgfSizingCommit(()=>{fgfSizingAreaFields(area,'mediaWidth',100);fgfSizingAreaFields(area,'mediaMode','fill');fgfSizingAreaFields(area,'mediaFit','contain');});flushEdit();fgfSizingPanelRefresh();}),fabButton('Reset image sizing',()=>{mutate(()=>{if(area.owner[area.field]?.areas)delete area.owner[area.field].areas[area.key];});S.applyStageSizing(stage,p);fgfSizingPanelRefresh();}));
+  }else{
   const width=number(selected,'Width (% of its space)',cfg?35:10,100,cfg?.width??size.width??100,v=>write('width',S.clampRegion(v,cfg?35:10,100,100)));
   width.onfocus=()=>fgfSizingHighlight(area.node);
   // Band percentages control the actual track. Other areas can take a fixed
@@ -8330,6 +8555,7 @@ function fgfSizingPanelRefresh(){
    });
    syncApproval();S.applyStageSizing(stage,p);fgfSizingPanelRefresh();
   }));
+  }
   const region=fgfSizingRegionMembers(area);
   if(region.members.length)selected.append(fabButton('Wrap this region as a section',()=>fgfSizingWrapRegion(area)));
   if(area.kind==='block'&&area.blockId){
@@ -8356,13 +8582,13 @@ function fgfBindSizing(){
  const stage=$('stage');
  stage.addEventListener('fgf-layout-mounted',fgfSizingPanelRefresh);
  stage.addEventListener('click',event=>{
-  if(!fgfSizingControlsOpen()||event.target.closest('button,a,input,select,textarea,label,summary,iframe,video,.editor-split-handle'))return;
+  if(!fgfSizingControlsOpen()||(event.target.closest('button,a,input,select,textarea,label,summary,iframe,video,.editor-split-handle')&&!event.target.matches('img:not(.proof-thumb)')))return;
   const candidates=new Map(S.stageSizingAreas(stage,page()).map(a=>[a.node,a]));
   let node=event.target;
   while(node&&node!==stage&&!candidates.has(node))node=node.parentElement;
   const area=candidates.get(node);
   if(!area)return;
-  event.stopImmediatePropagation();
+  event.preventDefault();event.stopImmediatePropagation();
   fgfSelectSizingArea(area.id);
  },true);
 }
